@@ -1,0 +1,7 @@
+id=chiribana_api
+name=Chiribana API
+version=v0.1
+versionCode=1
+author=Chiribana(酷安@散花神木)
+description=Modular provider and event API for KernelSU modules
+updateJson=https://raw.githubusercontent.com/chiribana/Chiribana-API/main/update.json

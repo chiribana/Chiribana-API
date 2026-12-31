@@ -1,0 +1,7 @@
+# Rust
+/target/
+/dist/
+
+# Local files
+.DS_Store
+Thumbs.db

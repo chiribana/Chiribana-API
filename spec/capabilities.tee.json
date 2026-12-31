@@ -1,0 +1,54 @@
+{
+  "api": 1,
+  "domain": "tee",
+  "capabilities": [
+    {
+      "id": "tee.keybox",
+      "description": "Keybox 发现、读取、校验和替换",
+      "authority": "oh_my_keymint",
+      "methods": ["discover", "read", "validate", "replace"]
+    },
+    {
+      "id": "tee.identity",
+      "description": "CMK 设备身份配置",
+      "authority": "oh_my_keymint",
+      "methods": ["get"]
+    },
+    {
+      "id": "tee.identity.reconcile",
+      "description": "根据 Keybox 和 CMK 身份收敛 RKP 厂商与属性",
+      "authority": "rkp_mfr_auto",
+      "methods": ["reconcile"]
+    },
+    {
+      "id": "tee.keystore",
+      "description": "KeyMint/Keystore 注入与服务状态",
+      "authority": "oh_my_keymint",
+      "methods": ["status"]
+    },
+    {
+      "id": "tee.rkp",
+      "description": "RKP 厂商、boot state、冲突和状态",
+      "authority": "rkp_mfr_auto",
+      "methods": ["status", "apply"]
+    },
+    {
+      "id": "tee.rkp.local",
+      "description": "CMK 本地 RKP 签发能力",
+      "authority": "oh_my_keymint",
+      "methods": ["local"]
+    },
+    {
+      "id": "tee.rkp.repair",
+      "description": "CMK 的 RKP 修复能力",
+      "authority": "oh_my_keymint",
+      "methods": ["repair"]
+    },
+    {
+      "id": "tee.kernel",
+      "description": "RKP 内核模块与 LKM 状态/应用",
+      "authority": "rkp_mfr_auto",
+      "methods": ["status", "apply"]
+    }
+  ]
+}

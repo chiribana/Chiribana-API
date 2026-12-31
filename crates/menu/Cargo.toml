@@ -1,0 +1,10 @@
+[package]
+name = "chiribana-menu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chiribana-config = { path = "../config" }
+chiribana-core = { path = "../core" }
+serde_json = "1"

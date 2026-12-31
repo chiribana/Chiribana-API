@@ -1,0 +1,23 @@
+[workspace]
+members = [
+  "crates/core",
+  "crates/cli",
+  "crates/config",
+  "crates/menu",
+  "crates/apps",
+  "crates/logs",
+  "crates/backup",
+  "crates/update",
+  "crates/events",
+]
+resolver = "2"
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,3740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Chiribana API</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --accent: #007aff;
+      --accent-fill: #0071ec;
+      --accent-text: #0062ce;
+      --red: #ff3b30;
+      --red-fill: #de332a;
+      --orange: #ff9500;
+      --green: #34c759;
+      --gray: #8e8e93;
+      --label: #000000;
+      --label-2: rgba(60, 60, 67, 0.73);
+      --placeholder: rgba(60, 60, 67, 0.76);
+      --label-3: rgba(60, 60, 67, 0.3);
+      --label-4: rgba(60, 60, 67, 0.18);
+      --separator: rgba(60, 60, 67, 0.29);
+      --bg: #ffffff;
+      --bg-2: #f2f2f7;
+      --bg-grouped: #f2f2f7;
+      --bg-cell: #ffffff;
+      --bg-elevated: #f2f2f7;
+      --fill: rgba(120, 120, 128, 0.2);
+      --fill-2: rgba(120, 120, 128, 0.12);
+      --segment-track: rgba(118, 118, 128, 0.12);
+      --segment-selected: #ffffff;
+      --switch-off: #e9e9eb;
+      --glass-bg: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --glass-highlight: rgba(255, 255, 255, 0.7);
+      --shadow-glass: rgba(0, 0, 0, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --accent: #0a84ff;
+        --accent-fill: #0974df;
+        --accent-text: #3f9eff;
+        --red: #ff453a;
+        --red-fill: #d83b31;
+        --orange: #ff9f0a;
+        --green: #30d158;
+        --gray: #8e8e93;
+        --label: #ffffff;
+        --label-2: rgba(235, 235, 245, 0.6);
+        --placeholder: rgba(235, 235, 245, 0.6);
+        --label-3: rgba(235, 235, 245, 0.3);
+        --label-4: rgba(235, 235, 245, 0.16);
+        --separator: rgba(84, 84, 88, 0.6);
+        --bg: #000000;
+        --bg-2: #1c1c1e;
+        --bg-grouped: #000000;
+        --bg-cell: #1c1c1e;
+        --bg-elevated: #1c1c1e;
+        --fill: rgba(120, 120, 128, 0.36);
+        --fill-2: rgba(120, 120, 128, 0.24);
+        --segment-track: rgba(118, 118, 128, 0.24);
+        --segment-selected: #636366;
+        --switch-off: #39393d;
+        --glass-bg: rgba(30, 30, 32, 0.55);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-highlight: rgba(255, 255, 255, 0.12);
+        --shadow-glass: rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      :root {
+        --label-2: rgba(60, 60, 67, 0.9);
+        --label-3: rgba(60, 60, 67, 0.7);
+        --separator: rgba(60, 60, 67, 0.7);
+      }
+    }
+
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --label-2: rgba(235, 235, 245, 0.86);
+        --label-3: rgba(235, 235, 245, 0.7);
+        --separator: rgba(235, 235, 245, 0.5);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      background: var(--bg-grouped);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg-grouped);
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.294;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .sidebar {
+      display: none;
+    }
+
+    .content {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .content-inner {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-eyebrow {
+      margin: 0 0 4px;
+      padding: 0 4px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .panel[hidden] {
+      display: none;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 4px;
+    }
+
+    .page-header > div:first-child {
+      min-width: 0;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: 2.125rem;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .icon-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .icon-button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .icon-button--boxed {
+      border-radius: 999px;
+      background: var(--fill-2);
+    }
+
+    .icon-button[aria-busy="true"] .icon-refresh {
+      display: none;
+    }
+
+    .icon-button[aria-busy="true"] .icon-spinner {
+      display: block;
+    }
+
+    .icon-button .icon-spinner {
+      display: none;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .icon {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .group-title {
+      margin: 24px 4px 8px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .group {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--bg-cell);
+    }
+
+    .module-item {
+      position: relative;
+    }
+
+    .module-item + .module-item::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--separator);
+      content: "";
+    }
+
+    .module-row {
+      display: grid;
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      column-gap: 10px;
+      align-items: start;
+      padding: 14px 16px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .module-row:active {
+      background: var(--fill-2);
+    }
+
+    .module-row:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+      border-radius: 0;
+    }
+
+    .module-chevron {
+      width: 18px;
+      height: 18px;
+      align-self: start;
+      margin-top: 3px;
+      color: var(--label-3);
+    }
+
+    .module-main {
+      display: block;
+      min-width: 0;
+    }
+
+    .module-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .module-name {
+      display: block;
+      margin: 0;
+      color: var(--label);
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .module-meta {
+      display: block;
+      margin: 2px 0 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .module-description {
+      display: -webkit-box;
+      margin: 6px 0 0;
+      overflow: hidden;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--fill-2);
+      color: var(--label);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-api {
+      color: var(--accent-text);
+    }
+
+    .badge-warning {
+      gap: 4px;
+    }
+
+    .badge-warning .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .module-status {
+      align-self: start;
+      justify-self: end;
+    }
+
+    .module-status-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .module-status-column .module-status {
+      align-self: flex-end;
+    }
+
+    .menu-host-item {
+      position: relative;
+    }
+
+    .menu-host-item + .menu-host-item::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--separator);
+      content: "";
+    }
+
+    .menu-host-row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-host-row:active {
+      background: var(--fill-2);
+    }
+
+    .menu-host-row:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
+      border-radius: 0;
+    }
+
+    .menu-host-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .menu-host-name {
+      color: var(--label);
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-host-meta {
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-host-chevron {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: var(--label-3);
+    }
+
+    .menu-message {
+      margin: 12px 4px 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+
+    .menu-section-description {
+      margin: -2px 4px 8px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .menu-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 12px 16px;
+    }
+
+    .menu-field + .menu-field::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--separator);
+      content: "";
+    }
+
+    .menu-field--stack {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .menu-field--switch {
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+
+    .menu-field-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .menu-field-label {
+      display: block;
+      color: var(--label);
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-field-description {
+      margin: 2px 0 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-field-control {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .menu-field--stack .menu-field-control {
+      width: 100%;
+      margin-top: 8px;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .menu-field--link {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-field--link:active {
+      background: var(--fill-2);
+    }
+
+    .menu-chevron {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      color: var(--label-3);
+    }
+
+    .menu-overflow-wrap {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .menu-overflow-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 30;
+      display: inline-flex;
+      flex-direction: column;
+      width: min-content;
+      max-width: calc(100vw - 48px);
+      padding: 0;
+      border-radius: 14px;
+      background: var(--bg-cell);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .menu-overflow-panel .group {
+      width: auto;
+      margin: 0;
+      border-radius: 14px;
+    }
+
+    .menu-overflow-panel .menu-field {
+      width: auto;
+      padding: 0;
+    }
+
+    .menu-overflow-panel .menu-field + .menu-field::before {
+      left: 16px;
+    }
+
+    .menu-app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 0 -16px;
+    }
+
+    .menu-app-search {
+      width: 100%;
+      margin: 0;
+    }
+
+    .menu-app-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 64px;
+      padding: 6px 16px;
+      border: 0;
+      background: transparent;
+      color: var(--label);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-app-row + .menu-app-row::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 64px;
+      height: 0.5px;
+      background: var(--separator);
+      content: "";
+    }
+
+    .menu-app-row:active {
+      background: var(--fill-2);
+    }
+
+    .menu-app-row--static {
+      cursor: default;
+    }
+
+    .menu-app-icon {
+      position: relative;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--fill-2);
+    }
+
+    .menu-app-icon .placeholder,
+    .menu-app-icon img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .menu-app-icon .placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--label-2);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .menu-app-icon img {
+      object-fit: cover;
+      opacity: 0;
+    }
+
+    .menu-app-icon.has-image img {
+      opacity: 1;
+    }
+
+    .menu-app-icon.has-image .placeholder {
+      display: none;
+    }
+
+    .menu-app-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .menu-app-name,
+    .menu-app-package {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .menu-app-name {
+      font-size: 1.0625rem;
+      line-height: 1.35;
+    }
+
+    .menu-app-state {
+      display: block;
+      margin-top: 1px;
+      color: var(--accent);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .menu-app-package {
+      margin-top: 2px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .menu-app-empty {
+      padding: 12px 16px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+    }
+
+    .menu-field-value {
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-input,
+    .menu-select {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--fill-2);
+      color: var(--label);
+      font: inherit;
+      font-size: 1.0625rem;
+    }
+
+    .menu-input:focus-visible,
+    .menu-select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .menu-input:disabled,
+    .menu-select:disabled {
+      opacity: 0.5;
+    }
+
+    .menu-multi-select {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 14px;
+      background: var(--fill-2);
+    }
+
+    .menu-multi-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      color: var(--label);
+      font: inherit;
+      font-size: 0.9375rem;
+    }
+
+    .menu-multi-option + .menu-multi-option {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .menu-multi-option input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .menu-segmented {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9px;
+      background: var(--segment-track);
+    }
+
+    .menu-segment {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--label);
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .menu-segment[aria-pressed="true"] {
+      background: var(--segment-selected);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .menu-segment:disabled {
+      opacity: 0.5;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .menu-list-item {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--fill-2);
+      color: var(--label);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .menu-list-empty {
+      color: var(--label-2);
+      font-size: 0.8125rem;
+    }
+
+    .menu-action-row {
+      padding: 12px 16px;
+    }
+
+    .menu-action-row + .menu-action-row {
+      padding-top: 0;
+    }
+
+    .menu-action-row .tinted-button,
+    .menu-action-row .prominent-button {
+      width: 100%;
+    }
+
+    .menu-text-button {
+      width: auto;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-text-button:active {
+      opacity: 0.65;
+    }
+
+    .menu-text-button:disabled {
+      opacity: 0.4;
+    }
+
+    .detail-header {
+      align-items: flex-start;
+    }
+
+    .detail-heading {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .detail-heading .icon-button {
+      flex: 0 0 auto;
+      margin-left: -8px;
+    }
+
+    .detail-title-wrap {
+      min-width: 0;
+    }
+
+    .page-header .detail-title {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-description {
+      margin: 16px 4px 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .detail-link-button {
+      flex: 1 1 140px;
+    }
+
+    .detail-status-column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .detail-status {
+      margin-top: 0;
+    }
+
+    .detail-content {
+      margin-top: 4px;
+    }
+
+    .detail-content .group {
+      margin-top: 0;
+    }
+
+    .warning-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      background: var(--bg-cell);
+    }
+
+    .warning-icon {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      color: var(--orange);
+    }
+
+    .warning-body {
+      min-width: 0;
+    }
+
+    .warning-title {
+      margin: 0;
+      color: var(--label);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      font-weight: 600;
+    }
+
+    .warning-text {
+      margin: 2px 0 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .state-message {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 4px 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+    }
+
+    .state-card .state-message {
+      margin: 0;
+    }
+
+    .state-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 22px;
+      background: var(--bg-cell);
+    }
+
+    .state-card[hidden] {
+      display: none;
+    }
+
+    .state-title {
+      margin: 0;
+      color: var(--label);
+      font-size: 1.0625rem;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    .state-description {
+      margin: 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+
+    .state-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--label-3);
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      border: 2px solid var(--fill);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .tinted-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--fill-2);
+      color: var(--accent-text);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .tinted-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .tinted-button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .about-actions { margin-top: 14px; }
+    .about-actions .tinted-button { width: 100%; }
+
+    .info-row {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      min-height: 44px;
+    }
+
+    .info-row + .info-row::before {
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--separator);
+      content: "";
+    }
+
+    .info-label {
+      color: var(--label);
+      font-size: 1.0625rem;
+    }
+
+    .info-value {
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .footnote {
+      margin: 12px 4px 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .tabbar {
+      position: fixed;
+      z-index: 10;
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      display: flex;
+      width: min(92vw, 360px);
+      padding: 4px;
+      border: 0.5px solid var(--glass-border);
+      border-radius: 28px;
+      background: var(--glass-bg);
+      box-shadow: 0 1px 2px var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      transform: translateX(-50%);
+    }
+
+    .tab-button {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 2px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--label-2);
+      font-size: 0.6875rem;
+      line-height: 1.2;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tab-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .tab-button[aria-current="page"] {
+      color: var(--accent-text);
+    }
+
+    .tab-button .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--label);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .side-item[aria-current="page"] {
+      background: var(--fill-2);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .side-item .icon {
+      flex: 0 0 auto;
+      width: 22px;
+      height: 22px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 24px;
+    }
+
+    .brand-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      background: var(--accent-fill);
+      color: #ffffff;
+    }
+
+    .brand-glyph .icon {
+      width: 23px;
+      height: 23px;
+    }
+
+    .brand-name {
+      color: var(--label);
+      font-size: 1.0625rem;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 8px 4px;
+      color: var(--label-2);
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .text-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--accent-text);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .text-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .text-button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .prominent-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-fill);
+      color: #ffffff;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .prominent-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .prominent-button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+
+    .update-status {
+      margin: 10px 4px 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .module-item--has-update .module-row {
+      padding-bottom: 56px;
+    }
+
+    .module-update-button {
+      position: absolute;
+      right: 16px;
+      bottom: 12px;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-fill);
+      color: #ffffff;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .module-update-button:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .switch-row {
+      align-items: center;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 59px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      position: relative;
+      display: block;
+      width: 51px;
+      height: 31px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      transition: background-color 0.25s ease;
+    }
+
+    .switch[aria-checked="true"] .switch-track {
+      background: var(--green);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.25s ease;
+    }
+
+    .switch[aria-checked="true"] .switch-thumb {
+      transform: translateX(20px);
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 0 0;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .update-sheet:focus {
+      outline: none;
+    }
+
+    .update-sheet {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      border-radius: 22px 22px 0 0;
+      background: var(--bg-cell);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      animation: sheet-in 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .update-sheet-body {
+      min-height: 0;
+      overflow-y: auto;
+      padding-bottom: 4px;
+    }
+
+    .sheet-eyebrow {
+      margin: 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      overflow-wrap: anywhere;
+    }
+
+    .sheet-title {
+      margin: 4px 0 0;
+      color: var(--label);
+      font-size: 1.375rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .update-version-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--fill-2);
+    }
+
+    .update-version-block {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .update-version-label {
+      color: var(--label-2);
+      font-size: 0.75rem;
+      line-height: 1.3;
+      font-weight: 600;
+    }
+
+    .update-version-value {
+      color: var(--label);
+      font-size: 0.9375rem;
+      line-height: 1.3;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .update-version-arrow {
+      flex: 0 0 auto;
+      color: var(--label-2);
+      font-size: 1.0625rem;
+    }
+
+    .update-source {
+      margin: 10px 0 0;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .sheet-section-title {
+      margin: 20px 0 6px;
+      color: var(--label-2);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .update-changelog {
+      color: var(--label);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .update-message {
+      margin: 14px 0 0;
+      color: var(--label-2);
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .sheet-actions > button {
+      flex: 1 1 0;
+    }
+
+    @keyframes sheet-in {
+      from {
+        opacity: 0.5;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 720px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .update-sheet {
+        max-height: 82vh;
+        border-radius: 22px;
+        padding-bottom: 24px;
+      }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (hover: hover) {
+      .icon-button:hover {
+        background: var(--fill-2);
+      }
+
+      .module-row:hover {
+        background: var(--fill-2);
+      }
+
+      .menu-host-row:hover {
+        background: var(--fill-2);
+      }
+
+      .side-item:hover {
+        background: var(--fill-2);
+      }
+
+      .tab-button:hover {
+        color: var(--label);
+      }
+
+      .tab-button[aria-current="page"]:hover {
+        color: var(--accent-text);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .app {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        display: flex;
+        flex-direction: column;
+        width: 260px;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        border-right: 0.5px solid var(--separator);
+        background: var(--glass-bg);
+        box-shadow: 1px 0 2px var(--shadow-glass);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+      }
+
+      .content {
+        width: 100%;
+        margin-left: 260px;
+      }
+
+      .content-inner {
+        max-width: 720px;
+        padding: 40px 24px 48px;
+      }
+
+      .app-eyebrow {
+        display: none;
+      }
+
+      .tabbar {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .tabbar,
+      .sidebar {
+        background: var(--bg-elevated);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.8"></rect>
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"></rect>
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"></rect>
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"></rect>
+      </symbol>
+      <symbol id="icon-updates" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.35-5.66"></path>
+        <path d="M20 4v5h-5"></path>
+      </symbol>
+      <symbol id="icon-links" viewBox="0 0 24 24">
+        <path d="M10.2 13.8a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"></path>
+        <path d="M13.8 10.2a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.2-1.2"></path>
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24">
+        <path d="M4 7h16"></path>
+        <path d="M4 12h16"></path>
+        <path d="M4 17h16"></path>
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"></path>
+        <path d="M19.4 13.5l1.3 1a1 1 0 0 1 .2 1.4l-1.4 2.4a1 1 0 0 1-1.3.4l-1.6-.7a7.8 7.8 0 0 1-1.6.9l-.3 1.7a1 1 0 0 1-1 .8h-2.8a1 1 0 0 1-1-.8l-.3-1.7a7.8 7.8 0 0 1-1.6-.9l-1.6.7a1 1 0 0 1-1.3-.4l-1.4-2.4a1 1 0 0 1 .2-1.4l1.3-1a8 8 0 0 1 0-1.8l-1.3-1a1 1 0 0 1-.2-1.4l1.4-2.4a1 1 0 0 1 1.3-.4l1.6.7a7.8 7.8 0 0 1 1.6-.9l.3-1.7a1 1 0 0 1 1-.8h2.8a1 1 0 0 1 1 .8l.3 1.7a7.8 7.8 0 0 1 1.6.9l1.6-.7a1 1 0 0 1 1.3.4l1.4 2.4a1 1 0 0 1-.2 1.4l-1.3 1a8 8 0 0 1 0 1.8Z"></path>
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.35-5.66"></path>
+        <path d="M20 4v5h-5"></path>
+      </symbol>
+      <symbol id="icon-empty" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"></path>
+        <path d="m4.5 7.2 7.5 4.2 7.5-4.2"></path>
+        <path d="M12 11.4V21"></path>
+      </symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5Z"></path>
+        <path d="m3 12 9 5 9-5"></path>
+        <path d="m3 16 9 5 9-5"></path>
+      </symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24">
+        <path d="m15 5-7 7 7 7"></path>
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7"></path>
+      </symbol>
+      <symbol id="icon-more" viewBox="0 0 24 24">
+        <path d="M12 5h.01"></path>
+        <path d="M12 12h.01"></path>
+        <path d="M12 19h.01"></path>
+      </symbol>
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="M12 4 3.5 19h17L12 4Z"></path>
+        <path d="M12 9v5"></path>
+        <path d="M12 17h.01"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="sidebar-brand">
+        <span class="brand-glyph" aria-hidden="true">
+          <svg class="icon"><use href="#icon-layers"></use></svg>
+        </span>
+        <div>
+          <div class="brand-subtitle">模块中心</div>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="主要页面">
+        <button class="side-item" type="button" data-tab="modules" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>
+          <span>模块</span>
+        </button>
+        <button class="side-item" type="button" data-tab="settings">
+          <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+          <span>关于</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">Chiribana API · v0.1.0</div>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <section class="panel" id="panel-modules" aria-labelledby="modules-title">
+          <header class="page-header">
+            <div>
+              <h1 id="modules-title">Chiribana API</h1>
+              <p class="subtitle" id="modules-summary">正在读取模块列表…</p>
+            </div>
+            <div class="header-actions">
+              <button class="icon-button icon-button--boxed" id="refresh-button" type="button" aria-label="刷新模块列表" aria-busy="true">
+                <svg class="icon icon-refresh" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+                <svg class="icon icon-spinner" aria-hidden="true"><use href="#icon-updates"></use></svg>
+              </button>
+            </div>
+          </header>
+
+          <p class="update-status" id="update-status" role="status" hidden></p>
+
+          <div class="state-message" id="modules-loading" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>正在读取模块列表…</span>
+          </div>
+
+          <div class="state-card" id="modules-error" role="alert" hidden>
+            <svg class="state-icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
+            <h2 class="state-title">无法读取模块列表</h2>
+            <p class="state-description" id="modules-error-detail"></p>
+            <button class="tinted-button" id="retry-button" type="button">重试</button>
+          </div>
+
+          <div class="state-card" id="modules-empty" hidden>
+            <svg class="state-icon" aria-hidden="true"><use href="#icon-empty"></use></svg>
+            <h2 class="state-title">没有找到支持 Chiribana API 的模块</h2>
+            <p class="state-description">模块需要提供 bin/chiribana-api 和 APIVERSION 文件才会显示在这里。</p>
+          </div>
+
+          <div id="module-groups"></div>
+        </section>
+
+        <section class="panel" id="panel-module-detail" aria-labelledby="detail-title" hidden>
+          <header class="page-header detail-header">
+            <div class="detail-heading">
+              <button class="icon-button icon-button--boxed" id="detail-back" type="button" aria-label="返回模块列表">
+                <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+              </button>
+              <div class="detail-title-wrap">
+                <h1 class="detail-title" id="detail-title">模块详情</h1>
+                <p class="subtitle" id="detail-subtitle"></p>
+              </div>
+            </div>
+            <div class="detail-status-column">
+              <span class="badge module-status" id="detail-status" hidden></span>
+              <span class="badge module-status" id="detail-loaded" hidden></span>
+            </div>
+          </header>
+          <p class="detail-description" id="detail-description" hidden></p>
+          <div class="detail-content" id="detail-content"></div>
+        </section>
+
+        <section class="panel" id="panel-menus" aria-labelledby="menus-title" hidden>
+          <header class="page-header">
+            <div>
+              <h1 id="menus-title">模块菜单</h1>
+              <p class="subtitle">按模块分组的配置与功能入口。</p>
+            </div>
+          </header>
+          <h2 class="group-title">宿主模块</h2>
+          <div class="group">
+            <div class="menu-host-item">
+              <button class="menu-host-row" type="button" data-menu-host="chiribana:group.hide">
+                <span class="menu-host-main">
+                  <span class="menu-host-name">HMA-OSS</span>
+                  <span class="menu-host-meta">隐藏组 · 应用隐藏与存储路径</span>
+                </span>
+                <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+              </button>
+            </div>
+            <div class="menu-host-item">
+              <button class="menu-host-row" type="button" data-menu-host="chiribana:group.tee">
+                <span class="menu-host-main">
+                  <span class="menu-host-name">CustomMyKeymint</span>
+                  <span class="menu-host-meta">TEE 组 · Keybox 与 Keystore</span>
+                </span>
+                <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
+              </button>
+            </div>
+          </div>
+          <p class="footnote">同一组的其他模块通过 API 将菜单注入宿主，不再重复提供配置入口。</p>
+        </section>
+
+        <section class="panel" id="panel-menu-detail" aria-labelledby="menu-detail-title" hidden>
+          <header class="page-header detail-header">
+            <div class="detail-heading">
+              <button class="icon-button" id="menu-back" type="button" aria-label="返回模块菜单">
+                <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+              </button>
+              <div class="detail-title-wrap">
+                <h1 class="detail-title" id="menu-detail-title">模块菜单</h1>
+                <p class="subtitle" id="menu-detail-subtitle"></p>
+              </div>
+            </div>
+            <div class="menu-overflow-wrap" id="menu-overflow-wrap" hidden>
+              <button class="icon-button menu-overflow-button" id="menu-overflow" type="button" aria-label="更多选项" aria-haspopup="true" aria-expanded="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-more"></use></svg>
+              </button>
+              <div class="menu-overflow-panel" id="menu-overflow-panel" role="menu" hidden></div>
+            </div>
+          </header>
+          <p class="menu-message" id="menu-message" role="status" hidden></p>
+          <div class="detail-content" id="menu-detail-content"></div>
+        </section>
+
+        <section class="panel" id="panel-settings" aria-labelledby="settings-title" hidden>
+          <header class="page-header">
+            <div>
+              <h1 id="settings-title">关于</h1>
+              <p class="subtitle">关于 Chiribana API。</p>
+            </div>
+          </header>
+
+          <h2 class="group-title">关于</h2>
+          <div class="group">
+            <div class="info-row">
+              <span class="info-label">名称</span>
+              <span class="info-value">Chiribana API</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">版本</span>
+              <span class="info-value" id="about-version">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">API 版本</span>
+              <span class="info-value" id="about-api-version">1</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">作者</span>
+              <span class="info-value">Chiribana(酷安@散花神木)</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">运行身份</span>
+              <span class="info-value" id="about-runtime">—</span>
+            </div>
+          </div>
+          <h2 class="group-title">更多信息</h2>
+          <div class="group">
+            <div class="info-row">
+              <span class="info-label">模块 ID</span>
+              <span class="info-value">chiribana_api</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">已安装模块</span>
+              <span class="info-value" id="about-installed">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">支持 Chiribana API 的模块</span>
+              <span class="info-value" id="about-supported">—</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">模块目录</span>
+              <span class="info-value">/data/adb/modules/chiribana_api</span>
+            </div>
+          </div>
+          <div class="about-actions"><button class="tinted-button" id="update-link-button" type="button">更新链接</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab-button" type="button" data-tab="modules" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg>
+      <span>模块</span>
+    </button>
+    <button class="tab-button" type="button" data-tab="settings">
+      <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+      <span>关于</span>
+    </button>
+  </nav>
+
+  <div class="sheet-backdrop" id="update-backdrop" hidden>
+    <section class="update-sheet" id="update-sheet" role="dialog" aria-modal="true" aria-labelledby="update-sheet-title" aria-describedby="update-sheet-versions" tabindex="-1">
+      <div class="update-sheet-body">
+        <p class="sheet-eyebrow" id="update-sheet-module"></p>
+        <h2 class="sheet-title" id="update-sheet-title">发现新版本</h2>
+        <div class="update-version-row" id="update-sheet-versions">
+          <div class="update-version-block">
+            <span class="update-version-label">当前版本</span>
+            <span class="update-version-value" id="update-current-version"></span>
+          </div>
+          <span class="update-version-arrow" aria-hidden="true">→</span>
+          <div class="update-version-block">
+            <span class="update-version-label">最新版本</span>
+            <span class="update-version-value" id="update-latest-version"></span>
+          </div>
+        </div>
+        <p class="update-source" id="update-sheet-source" hidden></p>
+        <h3 class="sheet-section-title">更新日志</h3>
+        <div class="update-changelog" id="update-sheet-changelog"></div>
+        <p class="update-message" id="update-sheet-message" role="status" hidden></p>
+      </div>
+      <div class="sheet-actions">
+        <button class="tinted-button" id="update-cancel-button" type="button">取消</button>
+        <button class="prominent-button" id="update-confirm-button" type="button">更新</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const HUB = '/data/adb/modules/chiribana_api/bin/chiribana-api';
+      const UPDATE_MIRROR_KEY = 'chiribana.updateMirror';
+      const panelNames = ['modules', 'menus', 'settings'];
+      const tabs = Array.from(document.querySelectorAll('[data-tab]'));
+      const panels = panelNames.map(name => document.getElementById('panel-' + name));
+      const summary = document.getElementById('modules-summary');
+      const loading = document.getElementById('modules-loading');
+      const errorCard = document.getElementById('modules-error');
+      const errorDetail = document.getElementById('modules-error-detail');
+      const emptyCard = document.getElementById('modules-empty');
+      const moduleGroups = document.getElementById('module-groups');
+      const refreshButton = document.getElementById('refresh-button');
+      const retryButton = document.getElementById('retry-button');
+      const updateLinkButton = document.getElementById('update-link-button');
+      const aboutVersion = document.getElementById('about-version');
+      const aboutRuntime = document.getElementById('about-runtime');
+      const aboutInstalled = document.getElementById('about-installed');
+      const aboutSupported = document.getElementById('about-supported');
+      const aboutApiVersion = document.getElementById('about-api-version');
+      const detailPanel = document.getElementById('panel-module-detail');
+      const detailTitle = document.getElementById('detail-title');
+      const detailSubtitle = document.getElementById('detail-subtitle');
+      const detailDescription = document.getElementById('detail-description');
+      const detailStatus = document.getElementById('detail-status');
+      const detailLoaded = document.getElementById('detail-loaded');
+      const detailBack = document.getElementById('detail-back');
+      const detailContent = document.getElementById('detail-content');
+      const checkUpdatesButton = document.getElementById('check-updates-button');
+      const updateStatus = document.getElementById('update-status');
+      const mirrorSwitch = document.getElementById('mirror-switch');
+      const updateBackdrop = document.getElementById('update-backdrop');
+      const updateSheet = document.getElementById('update-sheet');
+      const updateSheetModule = document.getElementById('update-sheet-module');
+      const updateCurrentVersion = document.getElementById('update-current-version');
+      const updateLatestVersion = document.getElementById('update-latest-version');
+      const updateSheetSource = document.getElementById('update-sheet-source');
+      const updateSheetChangelog = document.getElementById('update-sheet-changelog');
+      const updateSheetMessage = document.getElementById('update-sheet-message');
+      const updateCancelButton = document.getElementById('update-cancel-button');
+      const updateConfirmButton = document.getElementById('update-confirm-button');
+      const menuDetailPanel = document.getElementById('panel-menu-detail');
+      const menuDetailTitle = document.getElementById('menu-detail-title');
+      const menuDetailSubtitle = document.getElementById('menu-detail-subtitle');
+      const menuBack = document.getElementById('menu-back');
+      const menuMessage = document.getElementById('menu-message');
+      const menuDetailContent = document.getElementById('menu-detail-content');
+      const menuOverflowWrap = document.getElementById('menu-overflow-wrap');
+      const menuOverflowButton = document.getElementById('menu-overflow');
+      const menuOverflowPanel = document.getElementById('menu-overflow-panel');
+      const menuHostButtons = Array.from(document.querySelectorAll('[data-menu-host]'));
+      const MENU_HOSTS = {
+        'chiribana:group.hide': {
+          name: 'HMA-OSS',
+          subtitle: '隐藏组',
+          description: '这里将聚合 HMA-OSS、Tosya 和 FuseHide 的隐藏应用与存储菜单。',
+          sources: ['HMA-OSS', 'Tosya', 'FuseHide'],
+        },
+        'chiribana:group.tee': {
+          name: 'CustomMyKeymint',
+          subtitle: 'TEE 组',
+          description: '这里将聚合 CustomMyKeymint 和 RKP Manufacturer Auto-Match 的 keybox、keystore 与 RKP 菜单。',
+          sources: ['CustomMyKeymint', 'RKP Manufacturer Auto-Match'],
+        },
+      };
+      let selectedModule = null;
+      let activeMenuHost = null;
+      let menuCurrentPage = null;
+      let menuPageStack = [];
+      let menuPageMenuItems = [];
+      let menuPageMenuGroup = null;
+      let menuScrollY = 0;
+      let menuRequestId = 0;
+      let appLabels = {};
+      let appLabelRequestSeq = 0;
+      let modulesScrollY = 0;
+      let detailRequestId = 0;
+      let cbSequence = 0;
+      let hubApiVersion = 1;
+      let currentModulesData = null;
+      let updatesByModule = new Map();
+      let updateCheckInFlight = false;
+      let updateInstallInFlight = false;
+      let useMirrorUpdates = false;
+      let activeUpdate = null;
+      let updateSheetReturnFocus = null;
+
+      function ksuExec(command) {
+        return new Promise(resolve => {
+          const bridge = window.ksu;
+          if (!bridge || typeof bridge.exec !== 'function') {
+            resolve({ errno: 1, stdout: '', stderr: 'KernelSU WebUI bridge is unavailable' });
+            return;
+          }
+          const callbackName = '__chiribana_cb_' + Date.now() + '_' + (++cbSequence);
+          let settled = false;
+          let timer = 0;
+          const finish = (errno, stdout, stderr) => {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            delete window[callbackName];
+            resolve({
+              errno: Number(errno) || 0,
+              stdout: String(stdout || ''),
+              stderr: String(stderr || ''),
+            });
+          };
+
+          // Prefer the synchronous overload used by SukiSU Nova and classic
+          // KernelSU hosts. It avoids the callback timer on the initial load.
+          try {
+            const result = bridge.exec(command);
+            if (result && typeof result.then === 'function') {
+              result.then(
+                value => finish(0, String(value || ''), ''),
+                error => finish(1, '', String(error)),
+              );
+              return;
+            }
+            if (typeof result === 'string') {
+              finish(0, result, '');
+              return;
+            }
+          } catch (error) {
+            // Host only exposes the callback overload; fall through.
+          }
+
+          window[callbackName] = finish;
+          timer = setTimeout(() => finish(1, '', 'WebUI command timed out'), 5000);
+          try {
+            const result = bridge.exec(command, '{}', callbackName);
+            if (result && typeof result.then === 'function') {
+              result.then(
+                value => finish(0, String(value || ''), ''),
+                error => finish(1, '', String(error)),
+              );
+            } else if (typeof result === 'string') {
+              finish(0, result, '');
+            }
+          } catch (error) {
+            finish(1, '', String(error));
+          }
+        });
+      }
+
+      async function callApi(command) {
+        const result = await ksuExec(HUB + ' ' + command);
+        const stdout = result.stdout.trim();
+        let payload;
+        try {
+          payload = JSON.parse(stdout);
+        } catch (error) {
+          throw new Error(result.stderr.trim() || 'API 返回了无法解析的数据');
+        }
+        if (!payload || payload.ok !== true) {
+          const message = payload && payload.error && payload.error.message
+            ? payload.error.message
+            : (result.stderr.trim() || 'API 调用失败');
+          throw new Error(message);
+        }
+        return payload.data;
+      }
+
+      function parseModuleProp(text) {
+        const values = {};
+        for (const line of String(text || '').split(/\r?\n/)) {
+          const index = line.indexOf('=');
+          if (index > 0) values[line.slice(0, index).trim()] = line.slice(index + 1).trim();
+        }
+        return values;
+      }
+
+      function moduleDirectory(module) {
+        const warnings = Array.isArray(module.warnings) ? module.warnings : [];
+        for (const warning of warnings) {
+          if (typeof warning !== 'string') continue;
+          const match = warning.match(/does not match directory\s+([A-Za-z0-9._-]+)/i);
+          if (match) return match[1];
+        }
+        return module.id || '';
+      }
+
+      async function readModuleField(moduleId, field, directory) {
+        const dir = directory || moduleId;
+        const direct = '/data/adb/modules/' + dir + '/module.prop';
+        const read = async path => (await ksuExec("sed -n 's/^" + field + "=//p' " + path + " 2>/dev/null | head -n 1")).stdout.trim();
+        let value = await read(direct);
+        if (value) return value;
+        const found = await ksuExec("grep -l '^id=" + moduleId + "$' /data/adb/modules/*/module.prop 2>/dev/null | head -n 1");
+        const path = found.stdout.trim();
+        if (!path) return '';
+        return await read(path);
+      }
+
+      async function legacyModules() {
+        const data = await callApi('modules.list');
+        const modules = Array.isArray(data.modules) ? data.modules : [];
+        const enriched = await Promise.all(modules.map(async module => {
+          let name = '';
+          let author = '';
+          let description = '';
+          const directory = moduleDirectory(module);
+          try {
+            name = await readModuleField(module.id, 'name', directory);
+            author = await readModuleField(module.id, 'author', directory);
+            description = await readModuleField(module.id, 'description', directory);
+          } catch (_) {}
+          const valid = module.valid !== false;
+          return {
+            ...module,
+            directory,
+            name: name || module.name || module.id,
+            author: author || module.author || '',
+            description: description || module.description || '',
+            enabled: valid,
+            pendingUpdate: false,
+            hasWebUi: true,
+            hasApi: valid,
+            apiLoaded: valid,
+            apiVersion: 1,
+          };
+        }));
+        let installedCount = enriched.length;
+        try {
+          const listing = await ksuExec('ls -1 /data/adb/modules 2>/dev/null | wc -l');
+          const count = Number.parseInt(listing.stdout.trim(), 10);
+          if (Number.isFinite(count) && count > 0) installedCount = count;
+        } catch (_) {}
+        return { modules: enriched, hubApiVersion: 1, installedCount };
+      }
+
+      async function callHub(method) {
+        if (method === 'modules.list') return legacyModules();
+        if (method === 'system.info') return callApi('system.info');
+        if (method.startsWith('modules.api ')) {
+          const parts = method.split(' ');
+          const moduleId = parts[1];
+          const action = parts[2];
+          if (action === 'info') {
+            const module = await callApi('modules.get ' + moduleId);
+            const warnings = Array.isArray(module.warnings) ? module.warnings : [];
+            return {
+              compatibility: 'compatible',
+              moduleApiVersion: 1,
+              hubApiVersion: 1,
+              warnings,
+              result: {
+                compatibility: 'compatible',
+                moduleApiVersion: 1,
+                hubApiVersion: 1,
+                capabilities: Array.isArray(module.effectiveCapabilities) ? module.effectiveCapabilities : [],
+                warnings,
+                releaseUrl: '',
+                sourceUrl: '',
+              },
+            };
+          }
+          if (action === 'status') {
+            try { return { result: await callApi('status.get ' + moduleId) }; }
+            catch (_) { return { result: {} }; }
+          }
+          if (action === 'actions') return { result: { actions: [] } };
+          throw new Error('不支持的模块 API 方法');
+        }
+        if (method.startsWith('updates.')) return { updates: [] };
+        throw new Error('当前 API 不支持旧 WebUI 方法: ' + method);
+      }
+
+      function loadMirrorPreference() {
+        if (!mirrorSwitch) return;
+        try {
+          useMirrorUpdates = window.localStorage.getItem(UPDATE_MIRROR_KEY) === '1';
+        } catch (error) {
+          useMirrorUpdates = false;
+        }
+        mirrorSwitch.setAttribute('aria-checked', useMirrorUpdates ? 'true' : 'false');
+      }
+
+      function toggleMirrorPreference() {
+        useMirrorUpdates = !useMirrorUpdates;
+        mirrorSwitch.setAttribute('aria-checked', useMirrorUpdates ? 'true' : 'false');
+        try {
+          window.localStorage.setItem(UPDATE_MIRROR_KEY, useMirrorUpdates ? '1' : '0');
+        } catch (error) {
+          // The preference still applies for this WebUI session.
+        }
+      }
+
+      function setUpdateStatus(text) {
+        const value = text ? String(text) : '';
+        updateStatus.textContent = value;
+        updateStatus.hidden = !value;
+      }
+
+      function setUpdatesBusy(busy) {
+        if (!checkUpdatesButton) return;
+        checkUpdatesButton.disabled = busy;
+        checkUpdatesButton.setAttribute('aria-busy', busy ? 'true' : 'false');
+        checkUpdatesButton.textContent = busy ? '检查中…' : '检查更新';
+      }
+
+      function updateResultMap(result) {
+        const updates = Array.isArray(result)
+          ? result
+          : (result && Array.isArray(result.updates) ? result.updates : []);
+        const map = new Map();
+        updates.forEach(entry => {
+          if (!entry || typeof entry !== 'object' || !entry.moduleId) return;
+          if (entry.updateAvailable === true) {
+            map.set(String(entry.moduleId), entry);
+          }
+        });
+        return map;
+      }
+
+      async function checkForUpdates({ manual = false } = {}) {
+        if (updateCheckInFlight) return;
+        updateCheckInFlight = true;
+        setUpdatesBusy(true);
+        if (manual) setUpdateStatus('正在检查更新…');
+        try {
+          const command = 'updates.check' + (useMirrorUpdates ? ' --mirror' : '');
+          const result = await callHub(command);
+          updatesByModule = updateResultMap(result);
+          if (currentModulesData) renderModules(currentModulesData);
+          const count = updatesByModule.size;
+          setUpdateStatus(count ? '发现 ' + count + ' 个可用更新' : '所有模块均为最新版本');
+        } catch (error) {
+          if (manual) {
+            setUpdateStatus('检查更新失败：' + friendlyUpdateError(error));
+          } else {
+            setUpdateStatus('');
+          }
+        } finally {
+          updateCheckInFlight = false;
+          setUpdatesBusy(false);
+        }
+      }
+
+      function friendlyUpdateError(error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (/unknown method: updates\.(check|install)/.test(message)) return '更新服务尚未接入';
+        return message;
+      }
+
+      function updateSourceLabel(update) {
+        if (!update) return '';
+        const raw = update.source;
+        if (raw === 'mirror' || raw === 1 || update.mirror === true) return '镜像源';
+        if (raw === 'default' || raw === 0 || update.mirror === false) return '默认源';
+        return raw ? String(raw) : '';
+      }
+
+      function openUpdateSheet(module, update) {
+        if (!module || !update) return;
+        activeUpdate = { module, update };
+        updateSheetReturnFocus = document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+
+        const moduleName = String(module.name || module.id || '模块');
+        const currentVersion = String(update.currentVersion || module.version || '—');
+        const latestVersion = String(update.latestVersion || update.version || '—');
+        const sourceLabel = updateSourceLabel(update);
+        const changelog = Array.isArray(update.changelog)
+          ? update.changelog.join('\n')
+          : (update.changelog ? String(update.changelog) : '');
+
+        updateSheetModule.textContent = moduleName;
+        updateCurrentVersion.textContent = currentVersion;
+        updateLatestVersion.textContent = latestVersion;
+        updateSheetSource.textContent = sourceLabel ? '更新源：' + sourceLabel : '';
+        updateSheetSource.hidden = !sourceLabel;
+        updateSheetChangelog.textContent = changelog || '暂无更新日志';
+        updateSheetMessage.textContent = '';
+        updateSheetMessage.hidden = true;
+        updateConfirmButton.disabled = false;
+        updateConfirmButton.setAttribute('aria-busy', 'false');
+        updateConfirmButton.textContent = '更新';
+        updateCancelButton.disabled = false;
+
+        updateBackdrop.hidden = false;
+        document.body.classList.add('sheet-open');
+        window.requestAnimationFrame(() => {
+          updateSheet.focus();
+        });
+      }
+
+      function closeUpdateSheet() {
+        if (updateBackdrop.hidden) return;
+        updateBackdrop.hidden = true;
+        document.body.classList.remove('sheet-open');
+        activeUpdate = null;
+        if (updateSheetReturnFocus && typeof updateSheetReturnFocus.focus === 'function') {
+          updateSheetReturnFocus.focus();
+        }
+        updateSheetReturnFocus = null;
+      }
+
+      function handleSheetKeydown(event) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeUpdateSheet();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = [updateCancelButton, updateConfirmButton]
+          .filter(button => !button.disabled && !button.hidden);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!focusable.includes(document.activeElement)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+          return;
+        }
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      async function confirmUpdate() {
+        if (!activeUpdate || updateInstallInFlight) return;
+        const moduleId = String(activeUpdate.module.id || '');
+        if (!isValidModuleId(moduleId)) {
+          updateSheetMessage.textContent = '无效的模块 ID。';
+          updateSheetMessage.hidden = false;
+          return;
+        }
+        updateInstallInFlight = true;
+        updateConfirmButton.disabled = true;
+        updateConfirmButton.setAttribute('aria-busy', 'true');
+        updateConfirmButton.textContent = '更新中…';
+        updateCancelButton.disabled = true;
+        updateSheetMessage.textContent = '';
+        updateSheetMessage.hidden = true;
+        try {
+          const result = await callHub('updates.install ' + moduleId);
+          const rebootRequired = result && result.rebootRequired === true;
+          updateSheetMessage.textContent = rebootRequired
+            ? '更新完成，请重启设备。'
+            : '更新完成。';
+          updateSheetMessage.hidden = false;
+          updateConfirmButton.textContent = '已更新';
+          updateCancelButton.disabled = false;
+        } catch (error) {
+          updateSheetMessage.textContent = '更新失败：' + friendlyUpdateError(error);
+          updateSheetMessage.hidden = false;
+          updateConfirmButton.disabled = false;
+          updateConfirmButton.textContent = '更新';
+          updateCancelButton.disabled = false;
+        } finally {
+          updateInstallInFlight = false;
+          updateConfirmButton.setAttribute('aria-busy', 'false');
+        }
+      }
+
+      function selectTab(name) {
+        if (!panelNames.includes(name)) return;
+        if (selectedModule !== null) {
+          detailRequestId += 1;
+          selectedModule = null;
+          detailPanel.hidden = true;
+          detailContent.replaceChildren();
+        }
+        if (activeMenuHost !== null) {
+          menuRequestId += 1;
+          activeMenuHost = null;
+          menuCurrentPage = null;
+          menuPageStack = [];
+          menuDetailPanel.hidden = true;
+          menuDetailContent.replaceChildren();
+          setMenuMessage('');
+          if (menuOverflowWrap) menuOverflowWrap.hidden = true;
+          closeMenuOverflow();
+        }
+        tabs.forEach(tab => {
+          if (tab.dataset.tab === name) tab.setAttribute('aria-current', 'page');
+          else tab.removeAttribute('aria-current');
+        });
+        panels.forEach(panel => {
+          panel.hidden = panel.id !== 'panel-' + name;
+        });
+      }
+
+      function setMenuMessage(text) {
+        const value = text ? String(text) : '';
+        menuMessage.textContent = value;
+        menuMessage.hidden = !value;
+      }
+
+      function menuOptionList(item) {
+        return (Array.isArray(item.options) ? item.options : []).map(option => {
+          if (option && typeof option === 'object') {
+            return {
+              label: String(option.label ?? option.name ?? option.value ?? ''),
+              value: Object.prototype.hasOwnProperty.call(option, 'value') ? option.value : option,
+            };
+          }
+          return { label: String(option), value: option };
+        });
+      }
+
+      function menuValueText(value) {
+        if (value === null || value === undefined) return '—';
+        if (typeof value === 'boolean') return value ? '开启' : '关闭';
+        if (Array.isArray(value)) {
+          return value.length ? value.map(entry => String(entry)).join('、') : '—';
+        }
+        if (typeof value === 'object') return JSON.stringify(value);
+        return String(value);
+      }
+
+      function createMenuField(item, stacked) {
+        const field = document.createElement('div');
+        field.className = 'menu-field' + (stacked ? ' menu-field--stack' : '');
+        const main = document.createElement('div');
+        main.className = 'menu-field-main';
+        if (item.hideLabel !== true) {
+          main.appendChild(textElement('span', 'menu-field-label', String(item.label || item.id)));
+        }
+        if (item.description) {
+          main.appendChild(textElement('p', 'menu-field-description', String(item.description)));
+        }
+        field.appendChild(main);
+        return field;
+      }
+
+      async function updateMenuItem(groupId, item, value, revert, onSuccess) {
+        const previous = item.value;
+        item.value = value;
+        setMenuMessage('');
+        try {
+          await callHub(
+            'menus.set ' + shellQuote(groupId) + ' ' + shellQuote(String(item.id))
+            + ' ' + shellQuote(JSON.stringify(value)),
+          );
+          if (item.refresh === true) {
+            refreshMenuHost(groupId);
+          } else if (typeof onSuccess === 'function') {
+            onSuccess();
+          }
+        } catch (error) {
+          item.value = previous;
+          if (typeof revert === 'function') revert();
+          setMenuMessage('保存失败：' + (error instanceof Error ? error.message : String(error)));
+        }
+      }
+
+      function refreshMenuHost(groupId) {
+        if (!groupId || activeMenuHost !== groupId) return;
+        menuRequestId += 1;
+        const requestId = menuRequestId;
+        void renderMenuHost(groupId, requestId, menuCurrentPage);
+      }
+
+      async function runMenuAction(groupId, item, button) {
+        if (item.requiresConfirmation === true && !window.confirm(String(item.confirm || item.label || '执行此操作？'))) {
+          return;
+        }
+        button.disabled = true;
+        setMenuMessage('');
+        try {
+          await callHub(
+            'menus.action ' + shellQuote(groupId) + ' ' + shellQuote(String(item.id)),
+          );
+          setMenuMessage('操作已执行');
+          refreshMenuHost(groupId);
+        } catch (error) {
+          setMenuMessage('操作失败：' + (error instanceof Error ? error.message : String(error)));
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function renderMenuSwitch(groupId, item) {
+        const field = createMenuField(item, false);
+        field.classList.add('menu-field--switch');
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'switch';
+        button.setAttribute('role', 'switch');
+        button.setAttribute('aria-checked', item.value === true ? 'true' : 'false');
+        button.setAttribute('aria-label', String(item.label || item.id));
+        button.disabled = item.disabled === true || item.readonly === true;
+        const track = document.createElement('span');
+        track.className = 'switch-track';
+        const thumb = document.createElement('span');
+        thumb.className = 'switch-thumb';
+        track.appendChild(thumb);
+        button.appendChild(track);
+        button.addEventListener('click', () => {
+          const previous = item.value === true;
+          const next = !previous;
+          button.setAttribute('aria-checked', next ? 'true' : 'false');
+          void updateMenuItem(groupId, item, next, () => {
+            button.setAttribute('aria-checked', previous ? 'true' : 'false');
+          });
+        });
+        control.appendChild(button);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuSelect(groupId, item) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const select = document.createElement('select');
+        select.className = 'menu-select';
+        select.disabled = item.disabled === true || item.readonly === true;
+        const options = menuOptionList(item);
+        const selectedIndex = options.findIndex(option => Object.is(option.value, item.value));
+        options.forEach((option, index) => {
+          const element = document.createElement('option');
+          element.value = String(index);
+          element.textContent = option.label || String(option.value);
+          select.appendChild(element);
+        });
+        select.value = String(selectedIndex >= 0 ? selectedIndex : 0);
+        select.addEventListener('change', () => {
+          const selected = options[Number(select.value)];
+          if (!selected) return;
+          void updateMenuItem(groupId, item, selected.value, () => {
+            const index = options.findIndex(option => Object.is(option.value, item.value));
+            select.value = String(index >= 0 ? index : 0);
+          });
+        });
+        control.appendChild(select);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuMultiSelect(groupId, item) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const container = document.createElement('div');
+        container.className = 'menu-multi-select';
+        const options = menuOptionList(item);
+        const selectedValues = Array.isArray(item.value) ? item.value : [];
+        const inputs = [];
+        options.forEach(option => {
+          const row = document.createElement('label');
+          row.className = 'menu-multi-option';
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.disabled = item.disabled === true || item.readonly === true;
+          input.checked = selectedValues.some(value => Object.is(value, option.value));
+          const label = document.createElement('span');
+          label.textContent = option.label || String(option.value);
+          row.appendChild(input);
+          row.appendChild(label);
+          container.appendChild(row);
+          inputs.push({ input, option });
+        });
+        const update = () => {
+          const next = inputs.filter(entry => entry.input.checked).map(entry => entry.option.value);
+          void updateMenuItem(groupId, item, next, () => {
+            inputs.forEach(entry => {
+              entry.input.checked = selectedValues.some(value => Object.is(value, entry.option.value));
+            });
+          });
+        };
+        inputs.forEach(entry => entry.input.addEventListener('change', update));
+        control.appendChild(container);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuSegmented(groupId, item) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const segmented = document.createElement('div');
+        segmented.className = 'menu-segmented';
+        const options = menuOptionList(item);
+        const buttons = options.map((option, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'menu-segment';
+          button.textContent = option.label || String(option.value);
+          button.setAttribute('aria-pressed', Object.is(option.value, item.value) ? 'true' : 'false');
+          button.disabled = item.disabled === true || item.readonly === true;
+          button.addEventListener('click', () => {
+            const previous = item.value;
+            buttons.forEach((candidate, candidateIndex) => {
+              candidate.setAttribute('aria-pressed', candidateIndex === index ? 'true' : 'false');
+            });
+            void updateMenuItem(groupId, item, option.value, () => {
+              const previousIndex = options.findIndex(entry => Object.is(entry.value, previous));
+              buttons.forEach((candidate, candidateIndex) => {
+                candidate.setAttribute('aria-pressed', candidateIndex === previousIndex ? 'true' : 'false');
+              });
+            });
+          });
+          segmented.appendChild(button);
+          return button;
+        });
+        control.appendChild(segmented);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuInput(groupId, item, numeric) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const input = document.createElement('input');
+        input.className = 'menu-input';
+        input.type = numeric ? 'number' : 'text';
+        input.value = item.value === null || item.value === undefined ? '' : String(item.value);
+        input.disabled = item.disabled === true || item.readonly === true;
+        if (numeric) {
+          if (Number.isFinite(Number(item.min))) input.min = String(item.min);
+          if (Number.isFinite(Number(item.max))) input.max = String(item.max);
+          if (item.step !== undefined) input.step = String(item.step);
+        }
+        input.addEventListener('change', () => {
+          let next = input.value;
+          if (numeric) {
+            next = Number(input.value);
+            if (!Number.isFinite(next)) {
+              setMenuMessage('请输入有效数字');
+              input.value = item.value === null || item.value === undefined ? '' : String(item.value);
+              return;
+            }
+          }
+          void updateMenuItem(groupId, item, next, () => {
+            input.value = item.value === null || item.value === undefined ? '' : String(item.value);
+          });
+        });
+        control.appendChild(input);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuList(groupId, item, paths) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const values = Array.isArray(item.value) ? item.value : [];
+        if (!values.length) {
+          control.appendChild(textElement('span', 'menu-list-empty', '未选择'));
+        } else {
+          const list = document.createElement('ul');
+          list.className = 'menu-list';
+          values.forEach(value => {
+            const row = document.createElement('li');
+            row.className = 'menu-list-item';
+            row.textContent = String(value);
+            list.appendChild(row);
+          });
+          control.appendChild(list);
+        }
+        field.appendChild(control);
+        return field;
+      }
+
+      function appIconLetter(pkg) {
+        const generic = ['app', 'apps', 'android', 'mobile', 'free', 'lite', 'pro', 'beta', 'client'];
+        const parts = String(pkg || '').split('.').filter(Boolean);
+        for (let i = parts.length - 1; i >= 1; i -= 1) {
+          if (!generic.includes(parts[i].toLowerCase())) return parts[i].charAt(0).toUpperCase();
+        }
+        return (parts[parts.length - 1] || '?').charAt(0).toUpperCase();
+      }
+
+      function loadAppLabels(packages) {
+        const unique = Array.from(new Set(packages));
+        const missing = unique.filter(pkg => !Object.prototype.hasOwnProperty.call(appLabels, pkg));
+        if (!missing.length) return Promise.resolve();
+        const bridge = window.ksu;
+        if (!bridge || typeof bridge.getPackagesInfo !== 'function') {
+          missing.forEach(pkg => { appLabels[pkg] = ''; });
+          return Promise.resolve();
+        }
+        function chunk(start) {
+          if (start >= missing.length) return Promise.resolve();
+          return new Promise(resolve => setTimeout(resolve, 0)).then(() => {
+            const batch = missing.slice(start, start + 24);
+            let result;
+            try {
+              result = bridge.getPackagesInfo(JSON.stringify(batch));
+            } catch (_) {
+              result = null;
+            }
+            if (typeof result === 'string') {
+              try { result = JSON.parse(result); } catch (_) { result = null; }
+            }
+            batch.forEach(pkg => { if (!Object.prototype.hasOwnProperty.call(appLabels, pkg)) appLabels[pkg] = ''; });
+            if (Array.isArray(result)) {
+              result.forEach(entry => {
+                if (!entry || !entry.packageName) return;
+                appLabels[entry.packageName] = typeof entry.appLabel === 'string'
+                  ? entry.appLabel.trim()
+                  : '';
+              });
+            }
+            return chunk(start + 24);
+          }).catch(() => {});
+        }
+        return chunk(0);
+      }
+
+      function createAppIcon(pkg) {
+        const wrapper = document.createElement('span');
+        wrapper.className = 'menu-app-icon';
+        const placeholder = document.createElement('span');
+        placeholder.className = 'placeholder';
+        placeholder.textContent = appIconLetter(pkg);
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.dataset.src = 'ksu://icon/' + pkg;
+        image.addEventListener('load', () => wrapper.classList.add('has-image'));
+        image.addEventListener('error', () => image.remove());
+        wrapper.appendChild(placeholder);
+        wrapper.appendChild(image);
+        return wrapper;
+      }
+
+      function appPageFor(item, pkg) {
+        const template = item.pageTemplate || item.page;
+        if (!template) return '';
+        if (template.includes('{package}')) return template.replace('{package}', pkg);
+        return template + ':' + pkg;
+      }
+
+      function renderMenuAppList(groupId, item) {
+        const field = createMenuField(item, true);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        const values = Array.isArray(item.value) ? item.value.map(String) : [];
+        if (!values.length) {
+          control.appendChild(textElement('span', 'menu-app-empty', '未选择应用'));
+          field.appendChild(control);
+          return field;
+        }
+        let search = null;
+        if (item.search === true || item.pageTemplate) {
+          search = document.createElement('input');
+          search.className = 'menu-input menu-app-search';
+          search.type = 'search';
+          search.placeholder = '搜索应用';
+          search.autocomplete = 'off';
+          control.appendChild(search);
+        }
+        const list = document.createElement('div');
+        list.className = 'menu-app-list';
+        const labelNodes = new Map();
+        const rows = [];
+        const iconImages = [];
+        const states = item.states && typeof item.states === 'object' ? item.states : {};
+        values.forEach(pkg => {
+          const page = appPageFor(item, pkg);
+          const row = document.createElement(page ? 'button' : 'div');
+          row.className = 'menu-app-row' + (page ? '' : ' menu-app-row--static');
+          row.dataset.pkg = pkg;
+          if (page) {
+            row.type = 'button';
+            row.addEventListener('click', () => openMenuPage(groupId, page));
+          }
+          const icon = createAppIcon(pkg);
+          iconImages.push(icon.querySelector('img'));
+          row.appendChild(icon);
+          const text = document.createElement('span');
+          text.className = 'menu-app-text';
+          const name = document.createElement('span');
+          name.className = 'menu-app-name';
+          name.textContent = appLabels[pkg] || pkg;
+          const packageName = document.createElement('span');
+          packageName.className = 'menu-app-package';
+          packageName.textContent = pkg;
+          labelNodes.set(pkg, name);
+          text.appendChild(name);
+          const state = states[pkg];
+          if (state && state.enabled === true) {
+            const stateNode = document.createElement('span');
+            stateNode.className = 'menu-app-state';
+            stateNode.textContent = '已启用';
+            text.appendChild(stateNode);
+          }
+          text.appendChild(packageName);
+          row.appendChild(text);
+          if (page) row.appendChild(createSvgUse('icon-chevron', 'icon menu-chevron'));
+          list.appendChild(row);
+          rows.push(row);
+        });
+        control.appendChild(list);
+        field.appendChild(control);
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              const image = entry.target;
+              if (image.dataset.src) {
+                image.src = image.dataset.src;
+                delete image.dataset.src;
+              }
+              observer.unobserve(image);
+            });
+          }, { rootMargin: '240px 0px' });
+          iconImages.forEach(image => {
+            if (image) observer.observe(image);
+          });
+        } else {
+          iconImages.forEach(image => {
+            if (!image || !image.dataset.src) return;
+            image.src = image.dataset.src;
+            delete image.dataset.src;
+          });
+        }
+
+        function applyFilter() {
+          const query = (search && search.value ? search.value : '').trim().toLowerCase();
+          rows.forEach(row => {
+            const pkg = row.dataset.pkg || '';
+            const label = (appLabels[pkg] || pkg).toLowerCase();
+            row.hidden = query.length > 0 && !label.includes(query) && !pkg.toLowerCase().includes(query);
+          });
+        }
+        function applySort() {
+          const sortByPackage = item.sort === 'package';
+          const reverse = item.reverse === true;
+          const sorted = rows.slice().sort((left, right) => {
+            const leftPkg = left.dataset.pkg || '';
+            const rightPkg = right.dataset.pkg || '';
+            const leftEnabled = states[leftPkg] && states[leftPkg].enabled === true;
+            const rightEnabled = states[rightPkg] && states[rightPkg].enabled === true;
+            if (leftEnabled !== rightEnabled) return leftEnabled ? -1 : 1;
+            const leftKey = sortByPackage ? leftPkg : (appLabels[leftPkg] || leftPkg).toLowerCase();
+            const rightKey = sortByPackage ? rightPkg : (appLabels[rightPkg] || rightPkg).toLowerCase();
+            const result = leftKey.localeCompare(rightKey);
+            return reverse ? -result : result;
+          });
+          sorted.forEach(row => list.appendChild(row));
+          rows.length = 0;
+          rows.push(...sorted);
+        }
+        if (search) search.addEventListener('input', applyFilter);
+        loadAppLabels(values).then(() => {
+          values.forEach(pkg => {
+            const node = labelNodes.get(pkg);
+            if (node) node.textContent = appLabels[pkg] || pkg;
+          });
+          applySort();
+          applyFilter();
+        });
+        return field;
+      }
+
+      function renderMenuSubmenu(groupId, item) {
+        const field = createMenuField(item, false);
+        field.classList.add('menu-field--link');
+        field.setAttribute('role', 'button');
+        field.tabIndex = 0;
+        const page = item.page ? String(item.page) : '';
+        if (page) {
+          field.addEventListener('click', () => openMenuPage(groupId, page));
+          field.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              openMenuPage(groupId, page);
+            }
+          });
+        }
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        control.appendChild(createSvgUse('icon-chevron', 'icon menu-chevron'));
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuStatus(item) {
+        const field = createMenuField(item, false);
+        field.appendChild(textElement('span', 'menu-field-value', menuValueText(item.value)));
+        return field;
+      }
+
+      function renderMenuAction(groupId, item) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = item.hideLabel === true ? 'menu-text-button' : 'tinted-button';
+        button.textContent = String(item.actionLabel || '执行');
+        button.disabled = item.disabled === true;
+        button.addEventListener('click', () => { void runMenuAction(groupId, item, button); });
+        if (item.hideLabel === true) {
+          const row = document.createElement('div');
+          row.className = 'menu-field menu-action-row';
+          row.appendChild(button);
+          return row;
+        }
+        const field = createMenuField(item, false);
+        const control = document.createElement('div');
+        control.className = 'menu-field-control';
+        control.appendChild(button);
+        field.appendChild(control);
+        return field;
+      }
+
+      function renderMenuItem(groupId, item) {
+        if (!item || !item.id || !item.widget) return null;
+        switch (item.widget) {
+          case 'switch':
+            return renderMenuSwitch(groupId, item);
+          case 'select':
+            return renderMenuSelect(groupId, item);
+          case 'multi-select':
+            return renderMenuMultiSelect(groupId, item);
+          case 'segmented':
+            return renderMenuSegmented(groupId, item);
+          case 'text':
+            return renderMenuInput(groupId, item, false);
+          case 'number':
+            return renderMenuInput(groupId, item, true);
+          case 'app-list':
+            return renderMenuAppList(groupId, item);
+          case 'path-list':
+            return renderMenuList(groupId, item, true);
+          case 'submenu':
+            return renderMenuSubmenu(groupId, item);
+          case 'status':
+            return renderMenuStatus(item);
+          case 'action':
+            return renderMenuAction(groupId, item);
+          default:
+            return null;
+        }
+      }
+
+      function renderMenuSection(groupId, section) {
+        if (!section || !section.id) return;
+        const title = section.title ? String(section.title) : String(section.id);
+        const items = Array.isArray(section.items) ? section.items : [];
+        const fields = [];
+        const notes = [];
+        items.forEach(item => {
+          if (!item || !item.widget) return;
+          if (item.widget === 'note') {
+            notes.push(String(item.label || item.description || item.text || ''));
+            return;
+          }
+          const field = renderMenuItem(groupId, item);
+          if (field) fields.push(field);
+        });
+        addGroupTitle(menuDetailContent, title);
+        if (section.description) {
+          menuDetailContent.appendChild(textElement(
+            'p',
+            'menu-section-description',
+            String(section.description),
+          ));
+        }
+        if (fields.length) {
+          const group = document.createElement('div');
+          group.className = 'group';
+          fields.forEach(field => group.appendChild(field));
+          menuDetailContent.appendChild(group);
+        }
+        notes.forEach(note => {
+          if (note) menuDetailContent.appendChild(textElement('p', 'footnote', note));
+        });
+      }
+
+      function closeMenuOverflow() {
+        if (!menuOverflowWrap || !menuOverflowPanel || !menuOverflowButton) return;
+        menuOverflowPanel.hidden = true;
+        menuOverflowButton.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderMenuOverflowMenu() {
+        if (!menuOverflowWrap || !menuOverflowPanel || !menuOverflowButton) return;
+        menuOverflowPanel.replaceChildren();
+        closeMenuOverflow();
+        if (!menuPageMenuItems.length) {
+          menuOverflowWrap.hidden = true;
+          return;
+        }
+        menuOverflowWrap.hidden = false;
+        const group = document.createElement('div');
+        group.className = 'group';
+        menuPageMenuItems.forEach(item => {
+          const field = renderMenuItem(menuPageMenuGroup, item);
+          if (field) group.appendChild(field);
+        });
+        menuOverflowPanel.appendChild(group);
+      }
+
+      function toggleMenuOverflow() {
+        if (!menuOverflowPanel || !menuOverflowButton || !menuPageMenuItems.length) return;
+        const willOpen = menuOverflowPanel.hidden;
+        menuOverflowPanel.hidden = !willOpen;
+        menuOverflowButton.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+
+      function renderMenuSections(groupId, sections) {
+        menuDetailContent.replaceChildren();
+        const pageHeader = sections.find(section => section && section.kind === 'page-header');
+        if (pageHeader) {
+          if (pageHeader.title) menuDetailTitle.textContent = String(pageHeader.title);
+          if (pageHeader.subtitle) menuDetailSubtitle.textContent = String(pageHeader.subtitle);
+          if (pageHeader.app) {
+            const label = appLabels[String(pageHeader.app)];
+            menuDetailSubtitle.textContent = label || String(pageHeader.subtitle || pageHeader.app);
+          }
+        }
+        const pageMenuSections = sections.filter(section => section && section.kind === 'page-menu');
+        menuPageMenuItems = pageMenuSections.flatMap(section => Array.isArray(section.items) ? section.items : []);
+        menuPageMenuGroup = groupId;
+        sections.filter(section => section && section.kind !== 'page-header' && section.kind !== 'page-menu')
+          .forEach(section => renderMenuSection(groupId, section));
+        renderMenuOverflowMenu();
+      }
+
+      function renderMenuFallback(host, status, title, description) {
+        menuDetailContent.replaceChildren();
+        menuDetailContent.appendChild(createInfoGroup([
+          ['宿主模块', host.name],
+          ['菜单来源', host.sources.join(' · ')],
+          ['状态', status],
+        ]));
+        menuDetailContent.appendChild(createStateCard(title, description));
+      }
+
+      async function renderMenuHost(hostId, requestId, page) {
+        const host = MENU_HOSTS[hostId];
+        if (!host) return;
+        menuCurrentPage = page || null;
+        menuPageMenuItems = [];
+        menuPageMenuGroup = null;
+        if (menuOverflowWrap) menuOverflowWrap.hidden = true;
+        closeMenuOverflow();
+        menuDetailTitle.textContent = host.name;
+        menuDetailSubtitle.textContent = host.subtitle;
+        setMenuMessage('');
+        menuDetailContent.replaceChildren();
+        menuDetailContent.appendChild(createLoadingCard('正在读取模块菜单…'));
+        let command = 'menus.get ' + shellQuote(hostId);
+        if (page) command += ' ' + shellQuote(page);
+        try {
+          const data = await callHub(command);
+          if (requestId !== menuRequestId || activeMenuHost !== hostId) return;
+          const sections = data && Array.isArray(data.sections) ? data.sections : [];
+          if (!sections.length) {
+            renderMenuFallback(host, '暂无菜单项', '当前分组没有菜单内容', '模块尚未提供可显示的 section。');
+            return;
+          }
+          renderMenuSections(hostId, sections);
+        } catch (error) {
+          if (requestId !== menuRequestId || activeMenuHost !== hostId) return;
+          const message = error instanceof Error ? error.message : String(error);
+          if (/unknown method: menus\.get/.test(message)) {
+            renderMenuFallback(host, '菜单 API 尚未接入', '菜单内容将在 API 接入后显示', host.description);
+          } else {
+            renderMenuFallback(host, '读取失败', '菜单读取失败', message);
+          }
+        }
+      }
+
+      function openMenuPage(groupId, page) {
+        if (!groupId || !page || activeMenuHost !== groupId) return;
+        menuPageStack.push(menuCurrentPage);
+        menuRequestId += 1;
+        const requestId = menuRequestId;
+        void renderMenuHost(groupId, requestId, page);
+        window.scrollTo(0, 0);
+      }
+
+      function menuBackAction() {
+        if (activeMenuHost === null) return;
+        if (menuPageStack.length) {
+          const page = menuPageStack.pop();
+          menuRequestId += 1;
+          const requestId = menuRequestId;
+          void renderMenuHost(activeMenuHost, requestId, page);
+          window.scrollTo(0, 0);
+          return;
+        }
+        closeMenuHost();
+      }
+
+      function openMenuHost(hostId) {
+        if (!MENU_HOSTS[hostId]) return;
+        menuScrollY = window.scrollY || 0;
+        activeMenuHost = hostId;
+        menuCurrentPage = null;
+        menuPageStack = [];
+        menuRequestId += 1;
+        const requestId = menuRequestId;
+        panels.forEach(panel => { panel.hidden = true; });
+        menuDetailPanel.hidden = false;
+        void renderMenuHost(hostId, requestId, null);
+        window.scrollTo(0, 0);
+      }
+
+      function closeMenuHost() {
+        if (activeMenuHost === null) return;
+        menuRequestId += 1;
+        activeMenuHost = null;
+        menuCurrentPage = null;
+        menuPageStack = [];
+        menuDetailPanel.hidden = true;
+        menuDetailContent.replaceChildren();
+        setMenuMessage('');
+        if (menuOverflowWrap) menuOverflowWrap.hidden = true;
+        closeMenuOverflow();
+        panels.forEach(panel => {
+          panel.hidden = panel.id !== 'panel-menus';
+        });
+        window.scrollTo(0, menuScrollY);
+      }
+
+      function textElement(tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function renderBadge(text, extraClass) {
+        const badge = document.createElement('span');
+        badge.className = 'badge' + (extraClass ? ' ' + extraClass : '');
+        badge.textContent = text;
+        return badge;
+      }
+
+      function renderWarningBadge(text) {
+        const badge = renderBadge('', 'badge-warning');
+        badge.appendChild(createSvgUse('icon-warning', 'icon'));
+        badge.appendChild(document.createTextNode(text));
+        return badge;
+      }
+
+      function createSvgUse(symbolId, className) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', className);
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#' + symbolId);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      function renderModule(module) {
+        const item = document.createElement('li');
+        item.className = 'module-item';
+        const updateEntry = updatesByModule.get(String(module.id));
+        const hasUpdate = Boolean(updateEntry && updateEntry.updateAvailable === true);
+        if (hasUpdate) item.classList.add('module-item--has-update');
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'module-row';
+        row.addEventListener('click', () => { openModuleDetail(module); });
+
+        const main = document.createElement('span');
+        main.className = 'module-main';
+
+        const heading = document.createElement('span');
+        heading.className = 'module-heading';
+
+        const name = document.createElement('span');
+        name.className = 'module-name';
+        name.textContent = String(module.name || module.id || '未命名模块');
+        heading.appendChild(name);
+        const moduleApiVersion = Number(module.apiVersion);
+        const hasValidApiVersion = module.apiVersion !== null
+          && module.apiVersion !== undefined
+          && Number.isFinite(moduleApiVersion);
+        if (module.hasApi) {
+          const versionLabel = hasValidApiVersion ? 'API v' + module.apiVersion : 'API';
+          heading.appendChild(renderBadge(versionLabel, 'badge-api'));
+          if (!hasValidApiVersion) {
+            heading.appendChild(renderWarningBadge('API 版本无效'));
+          } else if (Number.isFinite(Number(hubApiVersion))
+              && moduleApiVersion > Number(hubApiVersion)) {
+            heading.appendChild(renderWarningBadge('API 版本过高'));
+          }
+        }
+        main.appendChild(heading);
+
+        const metaParts = [];
+        if (module.version) metaParts.push(String(module.version));
+        if (module.author) metaParts.push(String(module.author));
+        if (metaParts.length) {
+          main.appendChild(textElement('span', 'module-meta', metaParts.join(' · ')));
+        }
+        if (module.description) {
+          main.appendChild(textElement('span', 'module-description', String(module.description)));
+        }
+        row.appendChild(main);
+
+        const statusColumn = document.createElement('span');
+        statusColumn.className = 'module-status-column';
+        const status = renderBadge(
+          module.pendingUpdate ? '待更新' : (module.enabled ? '已启用' : '已禁用'),
+          'module-status',
+        );
+        statusColumn.appendChild(status);
+        if (module.hasApi) {
+          const isNewerApi = hasValidApiVersion
+            && Number.isFinite(Number(hubApiVersion))
+            && moduleApiVersion > Number(hubApiVersion);
+          const apiLoaded = hasValidApiVersion && !isNewerApi;
+          statusColumn.appendChild(renderBadge(apiLoaded ? '已加载' : '未加载', 'module-api-state'));
+        }
+        row.appendChild(statusColumn);
+        row.appendChild(createSvgUse('icon-chevron', 'icon module-chevron'));
+        item.appendChild(row);
+        if (hasUpdate) {
+          const updateButton = document.createElement('button');
+          updateButton.type = 'button';
+          updateButton.className = 'module-update-button';
+          updateButton.textContent = '更新';
+          updateButton.setAttribute('aria-label', '更新 ' + String(module.name || module.id || '模块'));
+          updateButton.addEventListener('click', event => {
+            event.stopPropagation();
+            openUpdateSheet(module, updateEntry);
+          });
+          item.appendChild(updateButton);
+        }
+        return item;
+      }
+
+      function renderGroup(title, modules) {
+        const section = document.createElement('section');
+        section.appendChild(textElement('h2', 'group-title', title));
+        const list = document.createElement('ul');
+        list.className = 'group';
+        list.setAttribute('aria-label', title);
+        modules.forEach(module => list.appendChild(renderModule(module)));
+        section.appendChild(list);
+        return section;
+      }
+
+      function showState(state) {
+        loading.hidden = state !== 'loading';
+        errorCard.hidden = state !== 'error';
+        emptyCard.hidden = state !== 'empty';
+      }
+
+      function createStateCard(title, message) {
+        const card = document.createElement('div');
+        card.className = 'state-card';
+        card.appendChild(textElement('h2', 'state-title', title));
+        if (message) card.appendChild(textElement('p', 'state-description', message));
+        return card;
+      }
+
+      function createLoadingCard(text) {
+        const card = document.createElement('div');
+        card.className = 'state-card';
+        const row = document.createElement('div');
+        row.className = 'state-message';
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner';
+        spinner.setAttribute('aria-hidden', 'true');
+        row.appendChild(spinner);
+        row.appendChild(textElement('span', '', text));
+        card.appendChild(row);
+        return card;
+      }
+
+      function createWarningCard(title, message) {
+        const card = document.createElement('div');
+        card.className = 'warning-card';
+        card.setAttribute('role', 'status');
+        card.appendChild(createSvgUse('icon-warning', 'icon warning-icon'));
+        const body = document.createElement('div');
+        body.className = 'warning-body';
+        body.appendChild(textElement('p', 'warning-title', title));
+        body.appendChild(textElement('p', 'warning-text', message));
+        card.appendChild(body);
+        return card;
+      }
+
+      function addGroupTitle(parent, text) {
+        parent.appendChild(textElement('h2', 'group-title', text));
+      }
+
+      function addInfoRow(parent, label, value) {
+        const row = document.createElement('div');
+        row.className = 'info-row';
+        row.appendChild(textElement('span', 'info-label', label));
+        row.appendChild(textElement('span', 'info-value', value));
+        parent.appendChild(row);
+      }
+
+      function createInfoGroup(rows) {
+        const group = document.createElement('div');
+        group.className = 'group';
+        rows.forEach(([label, value]) => addInfoRow(group, label, value));
+        return group;
+      }
+
+      function isValidModuleId(id) {
+        return typeof id === 'string' && /^[A-Za-z0-9._-]+$/.test(id);
+      }
+
+      async function callModuleApi(moduleId, method) {
+        if (!isValidModuleId(moduleId)) throw new Error('无效的模块 ID');
+        if (!['info', 'status', 'actions'].includes(method)) throw new Error('不支持的模块 API 方法');
+        const data = await callHub('modules.api ' + moduleId + ' ' + method);
+        if (!data || typeof data !== 'object' || !Object.prototype.hasOwnProperty.call(data, 'result')) {
+          throw new Error('模块 API 返回了无效的响应');
+        }
+        return data;
+      }
+
+      function formatStatusKey(key) {
+        return key.split('.').map(part => part.replace(/_/g, ' ')).join('.');
+      }
+
+      function flattenStatus(value, prefix, rows) {
+        if (value === null || value === undefined) {
+          rows.push([formatStatusKey(prefix || '状态'), '—']);
+          return;
+        }
+        if (Array.isArray(value)) {
+          const text = value.length
+            ? value.map(item => (item !== null && typeof item === 'object' ? JSON.stringify(item) : String(item))).join(', ')
+            : '—';
+          rows.push([formatStatusKey(prefix || '状态'), text]);
+          return;
+        }
+        if (typeof value === 'object') {
+          const keys = Object.keys(value);
+          if (!keys.length) {
+            rows.push([formatStatusKey(prefix || '状态'), '—']);
+            return;
+          }
+          keys.forEach(key => {
+            flattenStatus(value[key], prefix ? prefix + '.' + key : key, rows);
+          });
+          return;
+        }
+        rows.push([formatStatusKey(prefix || '状态'), String(value)]);
+      }
+
+      function renderDetailMeta(module) {
+        detailContent.appendChild(createInfoGroup([
+          ['版本', module.version ? String(module.version) : '—'],
+          ['作者', module.author ? String(module.author) : '—'],
+          ['模块 ID', String(module.id || '—')],
+        ]));
+      }
+
+      function renderDetailProvides(module) {
+        const provides = module.provides && typeof module.provides === 'object' ? module.provides : {};
+        const entries = Object.entries(provides).filter(([, meta]) => meta && typeof meta === 'object');
+        if (!entries.length) return;
+        addGroupTitle(detailContent, '提供的接口');
+        const rows = entries.map(([name, meta]) => {
+          const methods = Array.isArray(meta.methods) ? meta.methods.join(', ') : '—';
+          const priority = meta.priority === undefined || meta.priority === null ? '—' : String(meta.priority);
+          return [name, '方法: ' + methods + ' · 优先级: ' + priority];
+        });
+        detailContent.appendChild(createInfoGroup(rows));
+      }
+
+      function renderDetailMoreInfo(module) {
+        addGroupTitle(detailContent, '更多信息');
+        const rows = [];
+        if (module.versionCode !== undefined && module.versionCode !== null) {
+          rows.push(['版本代码', String(module.versionCode)]);
+        }
+        rows.push(['模块目录', '/data/adb/modules/' + String(module.directory || module.id || '—')]);
+        if (Array.isArray(module.groups) && module.groups.length) {
+          rows.push(['分组', module.groups.join(', ')]);
+        }
+        if (Array.isArray(module.requires) && module.requires.length) {
+          rows.push(['依赖能力', module.requires.join(', ')]);
+        }
+        if (Array.isArray(module.optionalCapabilities) && module.optionalCapabilities.length) {
+          rows.push(['可选能力', module.optionalCapabilities.join(', ')]);
+        }
+        if (Array.isArray(module.optionalRequires) && module.optionalRequires.length) {
+          rows.push(['可选依赖', module.optionalRequires.join(', ')]);
+        }
+        if (Array.isArray(module.errors) && module.errors.length) {
+          rows.push(['错误', module.errors.join('；')]);
+        }
+        if (Array.isArray(module.warnings) && module.warnings.length) {
+          rows.push(['警告', module.warnings.join('；')]);
+        }
+        detailContent.appendChild(createInfoGroup(rows));
+      }
+
+      function httpUrl(value) {
+        if (typeof value !== 'string') return '';
+        const text = value.trim();
+        return /^https?:\/\//i.test(text) ? text : '';
+      }
+
+      function shellQuote(value) {
+        return "'" + String(value).replace(/'/g, "'\\''") + "'";
+      }
+
+      function openExternalUrl(url) {
+        const target = httpUrl(url);
+        if (!target) return;
+        const bridge = window.ksu;
+        if (bridge && typeof bridge.exec === 'function') {
+          void ksuExec('am start -a android.intent.action.VIEW -d ' + shellQuote(target));
+        } else {
+          window.open(target, '_blank', 'noopener');
+        }
+      }
+
+      function renderDetailLinks(infoResult) {
+        const container = document.getElementById('detail-links');
+        if (!container) return;
+        const links = [];
+        const releaseUrl = httpUrl(infoResult && infoResult.releaseUrl);
+        const sourceUrl = httpUrl(infoResult && infoResult.sourceUrl);
+        if (releaseUrl) links.push(['发布页', releaseUrl]);
+        if (sourceUrl) links.push(['源码仓库', sourceUrl]);
+        container.replaceChildren();
+        if (!links.length) {
+          container.hidden = true;
+          return;
+        }
+        links.forEach(([label, url]) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'tinted-button detail-link-button';
+          button.textContent = label;
+          button.addEventListener('click', () => { openExternalUrl(url); });
+          container.appendChild(button);
+        });
+        container.hidden = false;
+      }
+
+      function closeModuleDetail() {
+        detailRequestId += 1;
+        selectedModule = null;
+        detailPanel.hidden = true;
+        detailContent.replaceChildren();
+        panels.forEach(panel => {
+          panel.hidden = panel.id !== 'panel-modules';
+        });
+        window.scrollTo(0, modulesScrollY);
+      }
+
+      function openModuleDetail(module) {
+        if (!module) return;
+        modulesScrollY = window.scrollY || 0;
+        detailRequestId += 1;
+        selectedModule = module;
+        panels.forEach(panel => { panel.hidden = true; });
+        detailPanel.hidden = false;
+
+        detailTitle.textContent = String(module.name || module.id || '模块详情');
+        const metaParts = [];
+        if (module.version) metaParts.push(String(module.version));
+        if (module.author) metaParts.push(String(module.author));
+        detailSubtitle.textContent = metaParts.join(' · ');
+        detailDescription.textContent = module.description ? String(module.description) : '';
+        detailDescription.hidden = !detailDescription.textContent;
+        detailStatus.textContent = module.pendingUpdate ? '待更新' : (module.enabled ? '已启用' : '已禁用');
+        detailStatus.className = 'badge detail-status';
+        detailStatus.hidden = false;
+        detailLoaded.textContent = module.apiLoaded ? '已加载' : '未加载';
+        detailLoaded.hidden = false;
+
+        detailContent.replaceChildren();
+        renderDetailMeta(module);
+        const detailLinks = document.createElement('div');
+        detailLinks.id = 'detail-links';
+        detailLinks.className = 'detail-links';
+        detailLinks.hidden = true;
+        detailContent.appendChild(detailLinks);
+        addGroupTitle(detailContent, 'Chiribana API');
+        const loadingCard = createLoadingCard('正在读取模块 API…');
+        detailContent.appendChild(loadingCard);
+        window.scrollTo(0, 0);
+
+        const requestId = detailRequestId;
+        requestAnimationFrame(() => {
+          setTimeout(() => { void loadModuleDetail(module, requestId, loadingCard); }, 0);
+        });
+      }
+
+      async function loadModuleDetail(module, requestId, loadingCard) {
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+        if (!module.hasApi) {
+          loadingCard.replaceWith(createInfoGroup([
+            ['接入状态', '未接入 Chiribana API'],
+            ['API 版本', '—'],
+            ['能力', '—'],
+          ]));
+          return;
+        }
+
+        let info;
+        try {
+          info = await callModuleApi(module.id, 'info');
+        } catch (error) {
+          if (requestId !== detailRequestId || selectedModule !== module) return;
+          loadingCard.replaceWith(createStateCard(
+            '模块 API 调用失败',
+            error instanceof Error ? error.message : String(error),
+          ));
+          return;
+        }
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+
+        const appendWarnings = () => {
+          if (!Array.isArray(info.warnings)) return;
+          info.warnings.forEach(warning => {
+            if (typeof warning === 'string' && warning) {
+              const title = info.compatibility === 'module_newer'
+                ? '模块 API 版本较新'
+                : '模块警告';
+              detailContent.appendChild(createWarningCard(title, warning));
+            }
+          });
+        };
+
+        if (info.skipped === true || info.compatibility === 'module_newer') {
+          loadingCard.replaceWith(createInfoGroup([
+            ['接入状态', '已跳过（模块 API 版本较高）'],
+            ['模块 API 版本', String(info.moduleApiVersion ?? '—')],
+            ]));
+          appendWarnings();
+          return;
+        }
+
+        const infoResult = info.result && typeof info.result === 'object' && !Array.isArray(info.result)
+          ? info.result
+          : {};
+        const capabilities = Array.isArray(infoResult.capabilities) ? infoResult.capabilities : [];
+        const apiGroup = createInfoGroup([
+          ['接入状态', '已接入'],
+          ['模块 API 版本', String(info.moduleApiVersion ?? '—')],
+          ['能力', capabilities.length ? capabilities.join(', ') : '—'],
+        ]);
+        loadingCard.replaceWith(apiGroup);
+        appendWarnings();
+
+        await loadModuleStatus(module, requestId);
+        renderDetailProvides(module);
+        renderDetailMoreInfo(module);
+      }
+
+      async function loadModuleStatus(module, requestId) {
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+        addGroupTitle(detailContent, '模块状态');
+        let response;
+        try {
+          response = await callModuleApi(module.id, 'status');
+        } catch (error) {
+          if (requestId !== detailRequestId || selectedModule !== module) return;
+          detailContent.appendChild(createStateCard(
+            '状态读取失败',
+            error instanceof Error ? error.message : String(error),
+          ));
+          return;
+        }
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+        const rows = [];
+        flattenStatus(response.result, '', rows);
+        if (!rows.length) {
+          detailContent.appendChild(createStateCard('没有状态数据', '模块 API 没有返回可显示的状态字段。'));
+          return;
+        }
+        detailContent.appendChild(createInfoGroup(rows));
+      }
+
+      async function loadModuleActions(module, requestId) {
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+        addGroupTitle(detailContent, '动作');
+        let response;
+        try {
+          response = await callModuleApi(module.id, 'actions');
+        } catch (error) {
+          if (requestId !== detailRequestId || selectedModule !== module) return;
+          detailContent.appendChild(createStateCard(
+            '动作读取失败',
+            error instanceof Error ? error.message : String(error),
+          ));
+          return;
+        }
+        if (requestId !== detailRequestId || selectedModule !== module) return;
+        const actions = Array.isArray(response.result) ? response.result : [];
+        if (!actions.length) {
+          detailContent.appendChild(createStateCard('暂无可用动作', '模块当前没有声明动作。'));
+          return;
+        }
+        const rows = actions.map(action => {
+          const item = action && typeof action === 'object' ? action : {};
+          const title = item.title || item.id || '未命名动作';
+          const summary = item.summary || item.description || (item.reboot_required ? '需要重启' : '');
+          return [String(title), summary ? String(summary) : '—'];
+        });
+        detailContent.appendChild(createInfoGroup(rows));
+        detailContent.appendChild(textElement('p', 'footnote', '动作执行将在后续步骤接入。'));
+      }
+
+      function renderModules(data) {
+        currentModulesData = data;
+        const modules = data && Array.isArray(data.modules) ? data.modules : [];
+        if (data && data.hubApiVersion !== undefined) {
+          const version = Number(data.hubApiVersion);
+          if (Number.isFinite(version)) hubApiVersion = version;
+        }
+        const apiModules = modules.filter(module => module.hasApi === true);
+        const installedCount = data && Number.isFinite(Number(data.installedCount))
+          ? Number(data.installedCount)
+          : modules.length;
+        moduleGroups.replaceChildren();
+
+        if (!modules.length) {
+          summary.textContent = '已安装 ' + installedCount + ' 个模块 · 0 个支持 Chiribana API 的模块';
+          showState('empty');
+          return;
+        }
+        if (!apiModules.length) {
+          summary.textContent = '已安装 ' + installedCount + ' 个模块 · 0 个支持 Chiribana API 的模块';
+          showState('empty');
+          return;
+        }
+
+        summary.textContent = '已安装 ' + installedCount + ' 个模块 · ' + apiModules.length + ' 个支持 Chiribana API 的模块';
+        if (aboutInstalled) aboutInstalled.textContent = String(installedCount);
+        if (aboutSupported) aboutSupported.textContent = String(apiModules.length);
+        showState('ready');
+        moduleGroups.appendChild(renderGroup('支持 Chiribana API 的模块', apiModules));
+      }
+
+      async function loadModules() {
+        refreshButton.disabled = true;
+        refreshButton.setAttribute('aria-busy', 'true');
+        moduleGroups.replaceChildren();
+        summary.textContent = '正在读取模块列表…';
+        showState('loading');
+        try {
+          const [modules, info] = await Promise.all([
+            callHub('modules.list'),
+            callHub('system.info').catch(() => null),
+          ]);
+          if (modules && modules.hubApiVersion !== undefined) {
+            const version = Number(modules.hubApiVersion);
+            if (Number.isFinite(version)) hubApiVersion = version;
+          }
+          if (info) {
+            const version = Number(info.apiVersion);
+            if (Number.isFinite(version)) hubApiVersion = version;
+            aboutVersion.textContent = String(info.version || '—');
+            aboutApiVersion.textContent = String(info.apiVersion || '1');
+            aboutRuntime.textContent = info.root === true ? 'root' : '未知';
+          }
+          renderModules(modules);
+        } catch (error) {
+          summary.textContent = '读取失败';
+          errorDetail.textContent = error instanceof Error ? error.message : String(error);
+          showState('error');
+        } finally {
+          refreshButton.disabled = false;
+          refreshButton.setAttribute('aria-busy', 'false');
+        }
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+      });
+      refreshButton.addEventListener('click', () => { void loadModules(); });
+      retryButton.addEventListener('click', () => { void loadModules(); });
+      if (updateLinkButton) updateLinkButton.addEventListener('click', () => { openExternalUrl('https://pan.quark.cn/s/679d60a011ed'); });
+      detailBack.addEventListener('click', closeModuleDetail);
+      menuBack.addEventListener('click', menuBackAction);
+      if (menuOverflowButton && menuOverflowPanel) {
+        menuOverflowButton.addEventListener('click', event => {
+          event.stopPropagation();
+          toggleMenuOverflow();
+        });
+        menuOverflowPanel.addEventListener('click', event => event.stopPropagation());
+        document.addEventListener('click', () => {
+          if (!menuOverflowPanel.hidden) closeMenuOverflow();
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape') closeMenuOverflow();
+        });
+      }
+      menuHostButtons.forEach(button => {
+        button.addEventListener('click', () => openMenuHost(button.dataset.menuHost));
+      });
+      loadMirrorPreference();
+      updateCancelButton.addEventListener('click', closeUpdateSheet);
+      updateConfirmButton.addEventListener('click', () => { void confirmUpdate(); });
+      updateBackdrop.addEventListener('click', event => {
+        if (event.target === updateBackdrop) closeUpdateSheet();
+      });
+      updateSheet.addEventListener('keydown', handleSheetKeydown);
+
+      selectTab('modules');
+      void loadModules();
+    })();
+  </script>
+</body>
+</html>

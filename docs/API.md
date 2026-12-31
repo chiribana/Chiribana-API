@@ -1,0 +1,382 @@
+# Chiribana API 命令参考
+
+API 二进制：
+
+```text
+/data/adb/modules/chiribana_api/bin/chiribana-api
+```
+
+调用形式：
+
+```sh
+chiribana-api <command> [arguments...]
+```
+
+所有命令都输出一行 JSON envelope。
+
+## 返回格式
+
+成功：
+
+```json
+{
+  "apiVersion": 1,
+  "ok": true,
+  "data": {}
+}
+```
+
+失败：
+
+```json
+{
+  "apiVersion": 1,
+  "ok": false,
+  "error": {
+    "code": "invalid_arguments",
+    "message": "module id is required"
+  }
+}
+```
+
+失败时没有 `data` 字段；成功时没有 `error` 字段。
+
+## 核心命令
+
+### system.info
+
+```sh
+chiribana-api system.info
+```
+
+返回 API 模块信息：
+
+```json
+{
+  "name": "Chiribana API",
+  "version": "v0.1",
+  "versionCode": 1,
+  "apiVersion": 1,
+  "root": true
+}
+```
+
+`version` 和 `versionCode` 来自 API 模块的 `module.prop`。
+
+### modules.list
+
+```sh
+chiribana-api modules.list
+```
+
+返回所有带 `chiribana.json`（或 `bin/chiribana.json`）的模块：
+
+```json
+{
+  "modules": [
+    {
+      "id": "example_module",
+      "name": "Example Module",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "groups": ["chiribana:group.hide"],
+      "requires": [],
+      "optionalRequires": [],
+      "provides": {},
+      "valid": true,
+      "errors": [],
+      "warnings": [],
+      "effectiveCapabilities": [],
+      "optionalCapabilities": []
+    }
+  ]
+}
+```
+
+字段说明：
+
+```text
+id                    模块 manifest id
+name                  模块显示名
+version               模块版本
+versionCode           模块版本代码
+groups                声明的 group
+requires              硬性 capability 依赖
+optionalRequires      可选 capability 依赖
+provides              capability 到 provider 的映射
+valid                 manifest 和硬依赖是否有效
+errors                manifest / 依赖错误
+warnings              group、id 目录不一致、可选依赖缺失等警告
+effectiveCapabilities 实际可用的 capability 集合
+optionalCapabilities  可选 capability 集合
+```
+
+### modules.get
+
+```sh
+chiribana-api modules.get <module>
+```
+
+返回单个模块记录。模块不存在时返回 `module_not_found`。
+
+### groups.list
+
+```sh
+chiribana-api groups.list
+```
+
+返回内置 group 及成员：
+
+```json
+{
+  "groups": [
+    {
+      "id": "chiribana:group.storage",
+      "api": 1,
+      "title": "存储",
+      "description": "FUSE 存储路径隐藏与存储规则",
+      "order": 20,
+      "capabilities": ["settings", "apps", "runtime", "probe", "logs", "update", "backup"],
+      "members": ["zygisk_fusehide"]
+    }
+  ]
+}
+```
+
+### groups.get
+
+```sh
+chiribana-api groups.get <group>
+```
+
+返回指定 group 的定义和成员。不存在时返回 `group_not_found`。
+
+### capabilities.list
+
+```sh
+chiribana-api capabilities.list
+```
+
+返回内置能力目录。当前目录位于：
+
+```text
+spec/capabilities.tee.json
+```
+
+示例：
+
+```json
+{
+  "api": 1,
+  "domain": "tee",
+  "capabilities": [
+    {
+      "id": "tee.keybox",
+      "description": "Keybox 发现、读取、校验和替换",
+      "authority": "oh_my_keymint",
+      "methods": ["discover", "read", "validate", "replace"]
+    }
+  ]
+}
+```
+
+## Provider 命令
+
+### provider.call
+
+```sh
+chiribana-api provider.call <module> <capability> <method> [args...]
+```
+
+直接调用指定模块的 provider。适用于模块级操作，不进行全局 provider 选择。
+
+成功结果：
+
+```json
+{
+  "capability": "settings",
+  "method": "values",
+  "provider": "zygisk_fusehide",
+  "data": {}
+}
+```
+
+### capability.resolve
+
+```sh
+chiribana-api capability.resolve <capability>
+```
+
+返回候选 provider 和选中的 provider：
+
+```json
+{
+  "capability": "tee.keybox",
+  "providers": [
+    {
+      "module": "oh_my_keymint",
+      "capability": "tee.keybox",
+      "priority": 100,
+      "methods": ["read", "validate", "replace"],
+      "entry": "bin/chiribana-provider",
+      "available": true
+    }
+  ],
+  "selected": {
+    "module": "oh_my_keymint",
+    "methods": ["read", "validate", "replace"],
+    "priority": 100,
+    "entry": "bin/chiribana-provider"
+  }
+}
+```
+
+没有 provider 时 `selected` 为 `null`；多个相同优先级 provider 可能返回 `ambiguous`。
+
+### capability.call
+
+```sh
+chiribana-api capability.call <capability> <method> [args...]
+```
+
+按 capability 自动选择 provider 并调用。可通过 `CHIRIBANA_CALLER=<module>` 指定调用方进行权限检查。
+
+## 公共组件命令
+
+### 配置
+
+```sh
+chiribana-api config.schema <module>
+chiribana-api config.values <module>
+chiribana-api config.set <module> <key> <value>
+```
+
+- `config.schema` 返回 `settings` provider 的 schema。
+- `config.values` 调用模块的 `settings.values`。
+- `config.set` 调用模块的 `settings.set`。
+
+### 菜单
+
+```sh
+chiribana-api menu.get <group> [page]
+```
+
+`page` 为空时返回 group 的模块列表；`page` 为 `<module>:home` 时返回模块首页结构。支持页面类型：
+
+```text
+<module>:home
+<module>:settings
+<module>:apps
+<module>:logs
+<module>:backup
+<module>:update
+```
+
+菜单是通用结构的描述，不执行模块业务操作。
+
+### 应用
+
+```sh
+chiribana-api apps.list <module>
+chiribana-api apps.detail <module> <package>
+```
+
+调用模块的 `apps.list` / `apps.detail` provider。
+
+### 状态
+
+```sh
+chiribana-api status.get <module>
+```
+
+调用模块的 `status.get` provider。
+
+### 日志
+
+```sh
+chiribana-api logs.read <module> [args...]
+chiribana-api logs.clear <module>
+```
+
+调用模块的 `logs.read` / `logs.clear` provider。
+
+### 备份与恢复
+
+```sh
+chiribana-api backup.export <module> [args...]
+chiribana-api backup.restore <module> [args...]
+```
+
+调用模块的 `backup.export` / `backup.restore` provider。
+
+### 更新
+
+```sh
+chiribana-api update.check <module>
+```
+
+调用模块的 `update.check` provider。更新检查结果由模块自己决定，API 不写死远程地址。
+
+## 事件命令
+
+```sh
+chiribana-api events.emit <module> <event> [json-payload]
+chiribana-api events.poll <module> [args...]
+chiribana-api events.queue [since]
+chiribana-api events.dispatch
+```
+
+- `events.emit` 只允许模块发送 manifest 中 `events.emits` 声明的事件。
+- `events.poll` 调用指定模块的 `events.poll` provider。
+- `events.queue` 返回序号大于 `since` 的事件记录。
+- `events.dispatch` 将未投递事件发送给声明监听该事件的模块。
+
+事件存储路径默认是：
+
+```text
+/data/adb/chiribana/events.json
+```
+
+## 调试命令
+
+```sh
+chiribana-api debug.group <group>
+```
+
+返回指定 group 的内部定义。此命令不要求 root。
+
+## 环境变量
+
+```text
+CHIRIBANA_API_DIR       API 模块目录
+CHIRIBANA_MODULES_DIR   KernelSU 模块目录，默认 /data/adb/modules
+CHIRIBANA_EVENTS_FILE   事件存储文件
+CHIRIBANA_CALLER        capability.call 的调用模块 ID
+```
+
+## 权限
+
+以下命令要求 root：
+
+```text
+modules.list / modules.get
+groups.list / groups.get
+config.*
+menu.get
+apps.*
+status.get
+logs.*
+backup.*
+update.check
+events.*
+provider.call
+capability.resolve / capability.call
+```
+
+不要求 root 的命令：
+
+```text
+system.info
+capabilities.list
+debug.group
+```

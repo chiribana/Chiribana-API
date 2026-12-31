@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "chiribana:group.hide",
+  "title": "隐藏",
+  "description": "应用隐藏、scope 与应用规则",
+  "order": 5,
+  "capabilities": [
+    "apps",
+    "settings",
+    "status",
+    "logs",
+    "hide.scope"
+  ]
+}

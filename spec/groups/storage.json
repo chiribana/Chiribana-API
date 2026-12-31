@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "chiribana:group.storage",
+  "title": "存储",
+  "description": "FUSE 存储路径隐藏与存储规则",
+  "order": 20,
+  "capabilities": [
+    "settings",
+    "apps",
+    "runtime",
+    "probe",
+    "logs",
+    "update",
+    "backup"
+  ]
+}

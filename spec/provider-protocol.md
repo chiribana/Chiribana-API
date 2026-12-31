@@ -1,0 +1,162 @@
+# Provider 调用协议 v1
+
+Provider 是模块对某个 capability 的实现。
+
+## 入口
+
+模块在 manifest 中声明：
+
+```json
+{
+  "provides": {
+    "tee.keybox": {
+      "entry": "bin/chiribana-provider",
+      "methods": ["read", "validate", "replace"],
+      "priority": 100
+    }
+  }
+}
+```
+
+`entry` 相对于模块目录。省略时使用：
+
+```text
+bin/chiribana-provider
+```
+
+## 调用
+
+API 核心解析 capability 后调用：
+
+```sh
+<module>/bin/chiribana-provider <capability> <method> [args...]
+```
+
+示例：
+
+```sh
+oh_my_keymint/bin/chiribana-provider tee.keybox read
+oh_my_keymint/bin/chiribana-provider tee.keybox validate
+rkp_mfr_auto/bin/chiribana-provider tee.rkp status
+```
+
+Provider 不得要求调用方知道 provider 的具体模块名。
+
+## 返回
+
+成功：
+
+```json
+{
+  "apiVersion": 1,
+  "ok": true,
+  "data": {}
+}
+```
+
+失败：
+
+```json
+{
+  "apiVersion": 1,
+  "ok": false,
+  "error": {
+    "code": "invalid_value",
+    "message": "expected boolean"
+  }
+}
+```
+
+## 约束
+
+```text
+apiVersion 必须为 1
+所有输出为 JSON
+单次调用超时 5 秒
+stdout 最大 256 KiB
+stderr 不进入协议响应
+root 权限由调用方和模块共同确认
+```
+
+## Capability 方法
+
+一个 capability 可以有多个方法，但必须在 manifest 中声明：
+
+```json
+{
+  "provides": {
+    "tee.keybox": {
+      "methods": ["read", "validate", "replace"]
+    }
+  }
+}
+```
+
+API 核心在调用前校验 method 是否在声明中。
+
+## Provider 选择
+
+一个 capability 可以有多个 provider：
+
+```json
+{
+  "provides": {
+    "tee.keybox": {
+      "priority": 100
+    }
+  }
+}
+```
+
+规则：
+
+```text
+priority 高的优先
+同优先级标记为 ambiguous
+没有可用 provider 返回 capability_unavailable
+```
+
+Group 不参与 provider 选择。
+
+## 错误码
+
+常见错误：
+
+```text
+invalid_arguments
+invalid_value
+not_supported
+capability_unavailable
+provider_not_found
+provider_timeout
+provider_failed
+invalid_provider_response
+permission_denied
+```
+
+## 命名空间
+
+Provider 的归属由模块 ID 决定：
+
+```text
+oh_my_keymint:tee.keybox
+oh_my_keymint:tee.identity
+rkp_mfr_auto:tee.rkp
+rkp_mfr_auto:tee.kernel
+```
+
+调用方使用 capability：
+
+```text
+tee.keybox
+tee.identity
+tee.rkp
+tee.kernel
+```
+
+不能直接依赖：
+
+```text
+oh_my_keymint
+rkp_mfr_auto
+```

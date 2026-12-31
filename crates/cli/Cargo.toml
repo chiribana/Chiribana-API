@@ -1,0 +1,21 @@
+[package]
+name = "chiribana-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "chiribana-api"
+path = "src/main.rs"
+
+[dependencies]
+chiribana-core = { path = "../core" }
+chiribana-config = { path = "../config" }
+chiribana-menu = { path = "../menu" }
+chiribana-apps = { path = "../apps" }
+chiribana-logs = { path = "../logs" }
+chiribana-backup = { path = "../backup" }
+chiribana-update = { path = "../update" }
+chiribana-events = { path = "../events" }
+libc = "0.2"
+serde_json = "1"
