@@ -48,7 +48,8 @@
         "local",
         "status",
         "list",
-        "import"
+        "import",
+        "remove"
       ]
     },
     {
