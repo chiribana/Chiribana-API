@@ -30,6 +30,25 @@ object ChiribanaNative {
             .put("error", JSONObject().put("code", code).put("message", message))
             .toString()
 
+
+    @JvmStatic
+    fun readText(file: File): String = file.readText()
+
+    @JvmStatic
+    fun atomicWrite(file: File, text: String): Boolean = try {
+        val temp = File(file.parentFile, file.name + ".tmp")
+        temp.writeText(text)
+        if (!temp.renameTo(file)) {
+            temp.delete()
+            false
+        } else {
+            true
+        }
+    } catch (cause: Throwable) {
+        Log.w(TAG, "Failed to write ${file.absolutePath}", cause)
+        false
+    }
+
     @JvmStatic
     fun getService(name: String): IBinder? = try {
         val manager = Class.forName("android.os.ServiceManager")
