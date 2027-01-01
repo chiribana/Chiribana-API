@@ -16,6 +16,8 @@ pub struct EventRecord {
     pub delivered: bool,
     #[serde(default)]
     pub deliveries: Vec<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub idempotency_key: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -61,6 +63,16 @@ pub fn emit(
     event: &str,
     payload: Value,
 ) -> Result<Value, ApiError> {
+    emit_with_key(registry, source, event, payload, None)
+}
+
+pub fn emit_with_key(
+    registry: &Registry,
+    source: &str,
+    event: &str,
+    payload: Value,
+    idempotency_key: Option<&str>,
+) -> Result<Value, ApiError> {
     let module = registry
         .module(source)
         .ok_or_else(|| ApiError::new("module_not_found", format!("module not found: {source}")))?;
@@ -71,6 +83,15 @@ pub fn emit(
         ));
     }
     let mut store = load_store()?;
+    if let Some(key) = idempotency_key {
+        if let Some(existing) = store.events.iter().find(|record| {
+            record.source == source
+                && record.event == event
+                && record.idempotency_key.as_deref() == Some(key)
+        }) {
+            return Ok(json!(existing));
+        }
+    }
     store.next_seq = store.next_seq.saturating_add(1);
     let record = EventRecord {
         seq: store.next_seq,
@@ -79,6 +100,7 @@ pub fn emit(
         payload,
         delivered: false,
         deliveries: Vec::new(),
+        idempotency_key: idempotency_key.map(str::to_string),
     };
     store.events.push(record.clone());
     if store.events.len() > 256 {
@@ -114,7 +136,19 @@ pub fn append_provider_events(
             .get("payload")
             .cloned()
             .unwrap_or_else(|| json!({}));
-        emit(registry, source, event, payload)?;
+        let key = item
+            .get("idempotencyKey")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty());
+        if let Some(value) = key {
+            if value.len() > 128 {
+                return Err(ApiError::new(
+                    "invalid_provider_events",
+                    "idempotencyKey must be at most 128 characters",
+                ));
+            }
+        }
+        emit_with_key(registry, source, event, payload, key)?;
     }
     Ok(())
 }

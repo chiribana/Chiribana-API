@@ -205,7 +205,7 @@ chiribana-api provider.call <module> <capability> <method> [args...]
 }
 ```
 
-provider 成功响应可以携带 `events`，由 API Core 校验 `events.emits` 后写入事件队列。`events` 不改变 `data` 结构。
+provider 成功响应可以携带 `events`，由 API Core 校验 `events.emits` 后写入事件队列。`events` 不改变 `data` 结构。事件项可以附带 `idempotencyKey` 进行去重。
 
 ### capability.resolve
 

@@ -68,7 +68,8 @@ provider 可以在成功响应中附带可选的 `events` 数组。API Core 会�
       "event": "example_module:config.changed",
       "payload": {
         "generation": 42
-      }
+      },
+      "idempotencyKey": "example-config-42"
     }
   ]
 }
@@ -81,6 +82,8 @@ events 必须是数组
 单次响应最多 64 条事件
 event 必须在模块 manifest.events.emits 中声明
 payload 必须是合法 JSON
+idempotencyKey 可选，最多 128 个字符
+同一模块、同一事件、同一 idempotencyKey 重复出现时不重复入队
 事件写入失败时调用返回错误
 ```
 
