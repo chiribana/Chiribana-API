@@ -232,7 +232,8 @@ fn run() -> Result<Value, ApiError> {
                 None => json!({}),
             };
             let registry = load_registry()?;
-            core_events::emit(&registry, module, event, payload)
+            let key = args.get(4).map(String::as_str);
+            core_events::emit_with_key(&registry, module, event, payload, key)
         }
         "events.queue" => {
             require_root()?;
