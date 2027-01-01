@@ -91,8 +91,18 @@ fn invoke_provider(
         .arg(method)
         .args(args)
         .current_dir(module_dir)
+        .env("CHIRIBANA_MODULE_ID", provider_module)
+        .env("CHIRIBANA_MODULE_DIR", module_dir)
+        .env("CHIRIBANA_CAPABILITY", capability)
+        .env("CHIRIBANA_METHOD", method)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+    if let Ok(binary) = std::env::current_exe() {
+        command.env("CHIRIBANA_API_BINARY", binary);
+    }
+    if let Some(service) = provider.binder_service.as_deref() {
+        command.env("CHIRIBANA_PROVIDER_SERVICE", service);
+    }
 
     let mut child = command
         .spawn()

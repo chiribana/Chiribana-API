@@ -9,6 +9,7 @@ members = [
   "crates/backup",
   "crates/update",
   "crates/events",
+  "crates/native-sdk",
 ]
 resolver = "2"
 

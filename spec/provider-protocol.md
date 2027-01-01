@@ -208,3 +208,19 @@ tee.kernel
 example_module
 example_module
 ```
+
+
+## Provider context
+
+API Core 调用任何 provider 时都会注入：
+
+```text
+CHIRIBANA_MODULE_ID
+CHIRIBANA_MODULE_DIR
+CHIRIBANA_CAPABILITY
+CHIRIBANA_METHOD
+CHIRIBANA_API_BINARY
+CHIRIBANA_PROVIDER_SERVICE（声明了 binderService 时）
+```
+
+模块应该优先使用这些值，而不是硬编码模块目录、模块 ID 或 API 二进制路径。
