@@ -50,6 +50,9 @@ fn invoke_provider(
         }
         let mut value = Command::new("app_process");
         value.arg("/system/bin").arg(class).env("CLASSPATH", classpath_path);
+        if let Some(service) = provider.binder_service.as_deref() {
+            value.env("CHIRIBANA_PROVIDER_SERVICE", service);
+        }
         value
     } else if transport == "exec" {
         let metadata = fs::metadata(entry_path).map_err(|error| {

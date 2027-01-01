@@ -32,11 +32,12 @@ Provider 还可以声明 `version` 和 `description`，用于 service discovery�
 {
   "transport": "app_process",
   "classpath": "manager.apk",
-  "class": "org.example.Provider"
+  "class": "org.example.Provider",
+  "binderService": "example_service"
 }
 ```
 
-API Core 会直接执行 `app_process /system/bin <class> <capability> <method> [args...]`，并把 `CLASSPATH` 指向模块目录内的 classpath 文件。默认的 `exec` transport 仍然使用 `entry`。
+API Core 会直接执行 `app_process /system/bin <class> <capability> <method> [args...]`，并把 `CLASSPATH` 指向模块目录内的 classpath 文件。声明 `binderService` 时还会设置 `CHIRIBANA_PROVIDER_SERVICE` 环境变量，provider 可用它发现自身需要绑定的 Android service。默认的 `exec` transport 仍然使用 `entry`。
 
 ## 调用
 

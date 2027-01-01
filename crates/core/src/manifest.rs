@@ -53,6 +53,8 @@ pub struct Provider {
     #[serde(default)]
     pub class: Option<String>,
     #[serde(default)]
+    pub binder_service: Option<String>,
+    #[serde(default)]
     pub schema: Option<serde_json::Value>,
     #[serde(default)]
     pub timeout_ms: Option<u64>,

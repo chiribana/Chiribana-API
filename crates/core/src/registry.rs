@@ -52,6 +52,10 @@ pub struct ProviderCandidate {
     pub entry: String,
     pub version: String,
     pub description: String,
+    pub transport: String,
+    pub classpath: Option<String>,
+    pub class: Option<String>,
+    pub binder_service: Option<String>,
     pub available: bool,
 }
 
@@ -323,6 +327,10 @@ impl Registry {
                 entry,
                 version: provider.version.clone(),
                 description: provider.description.clone(),
+                transport: provider.transport.clone().unwrap_or_else(|| "exec".to_string()),
+                classpath: provider.classpath.clone(),
+                class: provider.class.clone(),
+                binder_service: provider.binder_service.clone(),
                 available,
             });
         }

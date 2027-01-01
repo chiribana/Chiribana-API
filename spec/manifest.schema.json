@@ -138,6 +138,9 @@
         },
         "class": {
           "type": "string"
+        },
+        "binderService": {
+          "type": "string"
         }
       },
       "additionalProperties": true
