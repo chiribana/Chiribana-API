@@ -222,7 +222,7 @@ API 会检查调用模块是否拥有该 capability。
 {
   "events": {
     "emits": ["example_module:status.changed"],
-    "listens": ["oh_my_keymint:tee.keybox.changed"]
+    "listens": ["example_module:example.event"]
   }
 }
 ```
@@ -280,7 +280,7 @@ API 会报告：
 manifest id <id> does not match directory <dir>
 ```
 
-修正 `chiribana.json` 的 `id`，或使用一致的安装目录。当前 FuseHide 的正确 id 是 `zygisk_fusehide`。
+修正 `chiribana.json` 的 `id`，或使用一致的安装目录。
 
 ### 作者、描述为空
 

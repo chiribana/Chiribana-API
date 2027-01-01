@@ -1,6 +1,6 @@
 use chiribana_core::contract::{write_data, write_error, ApiError};
 use chiribana_core::events as core_events;
-use chiribana_core::groups::{builtin_capabilities, builtin_capabilities_for, Group};
+use chiribana_core::groups::{builtin_capabilities, CapabilityCatalog, Group};
 use chiribana_core::provider::{call_capability, call_module_capability};
 use chiribana_core::registry::Registry;
 use chiribana_core::system;
@@ -13,6 +13,7 @@ use chiribana_logs as logs_component;
 use chiribana_menu as menu_component;
 use chiribana_update as update_component;
 use std::env;
+use std::fs;
 use std::path::{Path, PathBuf};
 
 fn api_dir() -> PathBuf {
@@ -42,6 +43,36 @@ fn require_root() -> Result<(), ApiError> {
 
 fn load_registry() -> Result<Registry, ApiError> {
     Registry::load(&modules_dir())
+}
+
+fn load_capability_catalog(domain: &str) -> Result<CapabilityCatalog, ApiError> {
+    if domain == "tee" {
+        return builtin_capabilities();
+    }
+    require_root()?;
+    let registry = load_registry()?;
+    for module in registry.modules() {
+        let Some(relative) = module.manifest.capability_catalog.as_deref() else {
+            continue;
+        };
+        let path = module.dir.join(relative);
+        let text = fs::read_to_string(&path).map_err(|error| {
+            ApiError::new(
+                "capability_catalog_unavailable",
+                format!("cannot read {}: {error}", path.display()),
+            )
+        })?;
+        let catalog: CapabilityCatalog = serde_json::from_str(&text).map_err(|error| {
+            ApiError::new("capability_invalid", error.to_string())
+        })?;
+        if catalog.domain == domain {
+            return Ok(catalog);
+        }
+    }
+    Err(ApiError::new(
+        "capability_domain_unknown",
+        format!("no module provides capability domain: {domain}"),
+    ))
 }
 
 fn group_json(group: &Group) -> Value {
@@ -88,7 +119,7 @@ fn run() -> Result<Value, ApiError> {
         }
         "capabilities.list" => {
             let domain = args.get(1).map(String::as_str).unwrap_or("tee");
-            let catalog = builtin_capabilities_for(domain)?;
+            let catalog = load_capability_catalog(domain)?;
             serde_json::to_value(catalog).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
         }
         "config.schema" => {

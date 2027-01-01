@@ -3,7 +3,10 @@
   "$id": "https://github.com/chiribana/Chiribana-API/spec/manifest.schema.json",
   "title": "Chiribana module manifest v1",
   "type": "object",
-  "required": ["api", "id"],
+  "required": [
+    "api",
+    "id"
+  ],
   "properties": {
     "api": {
       "const": 1
@@ -54,6 +57,9 @@
     },
     "events": {
       "$ref": "#/$defs/events"
+    },
+    "capabilityCatalog": {
+      "type": "string"
     }
   },
   "additionalProperties": false,

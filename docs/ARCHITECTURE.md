@@ -21,10 +21,10 @@ provider 路由
 具体模块的业务逻辑属于模块自身：
 
 ```text
-HMA 的隐藏规则
-CustomMyKeymint 的 KeyMint / Keybox / Keystore 操作
-RKP 的厂商匹配与属性收敛
-FuseHide 的 FUSE / MediaProvider 存储隐藏
+接入模块的隐藏规则
+接入模块的 KeyMint / Keybox / Keystore 操作
+接入模块的 remote provisioning 操作
+接入模块的 FUSE / MediaProvider 存储隐藏
 ```
 
 API 不包含模块专属 provider，也不根据模块 ID 写业务分支。模块通过 capability 暴露能力，通过 event 通知变化。
@@ -176,7 +176,7 @@ Group 是一组能力的工具集，同时用于客户端分类。内置 group �
 
 ```text
 chiribana:group.tee
-  TEE keybox、identity、keystore、RKP、kernel
+  TEE keybox、identity、keystore、remote provisioning、kernel
 
 chiribana:group.hide
   隐藏相关应用、scope、设置、状态、日志
@@ -402,20 +402,13 @@ WebUI 是公共展示层：
 读取 modules.list / modules.get / system.info
 显示模块列表与模块详情
 显示 group、capability、提供接口、状态和警告
-不渲染 HMA / TEE / 存储隐藏的业务页面
+不渲染第三方模块的业务页面
 ```
 
 模块业务操作由模块自己的客户端或 provider capability 完成。WebUI 只负责发起通用查询和展示结果。
 
 WebUI 的布局与接口约定见 [WEBUI.md](WEBUI.md)。
 
-## 12. 当前模块命名空间
+## 12. 模块命名空间
 
-```text
-hma_oss_zygisk       HMA-OSS Zygisk
-oh_my_keymint        CustomMyKeymint
-rkp_mfr_auto         RKP-Mfr-Auto-Match
-zygisk_fusehide      Zygisk - FuseHide
-```
-
-模块的 manifest `id` 应与安装目录一致。FuseHide 的 manifest 使用 `zygisk_fusehide`，避免与安装目录不一致产生 warning。
+模块 ID、capability 和 event 由模块 manifest 自行声明。API 不维护固定模块名单，也不包含特定模块的业务逻辑。

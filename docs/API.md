@@ -137,7 +137,7 @@ chiribana-api groups.list
       "description": "FUSE 存储路径隐藏与存储规则",
       "order": 20,
       "capabilities": ["settings", "apps", "runtime", "probe", "logs", "update", "backup"],
-      "members": ["zygisk_fusehide"]
+      "members": ["example_module"]
     }
   ]
 }
@@ -157,25 +157,15 @@ chiribana-api groups.get <group>
 chiribana-api capabilities.list [domain]
 ```
 
-返回能力目录。`domain` 省略时为 `tee`；当前支持：
+返回能力目录。`domain` 省略时为 `tee`。内置目录之外，模块可以通过 manifest 的 `capabilityCatalog` 字段提供自己的目录文件：
 
-```text
-tee → spec/capabilities.tee.json
-hma → spec/capabilities.hma.json
+```json
+{
+  "capabilityCatalog": "capabilities.example.json"
+}
 ```
 
-`hma` 域包含：
-
-```text
-hma.scope
-hma.rules
-hma.templates
-hma.settings-templates
-hma.presets
-hma.defaults
-hma.hooks
-hma.stats
-```
+API 会从模块目录读取这个文件，并按 `domain` 匹配查询。目录文件格式与其他 capability catalog 相同，但具体 domain、capability、authority 和 methods 由模块自己声明。
 
 示例：
 
@@ -187,7 +177,7 @@ hma.stats
     {
       "id": "tee.keybox",
       "description": "Keybox 发现、读取、校验和替换",
-      "authority": "oh_my_keymint",
+      "authority": "example_module",
       "methods": ["discover", "read", "validate", "replace"]
     }
   ]
@@ -210,7 +200,7 @@ chiribana-api provider.call <module> <capability> <method> [args...]
 {
   "capability": "settings",
   "method": "values",
-  "provider": "zygisk_fusehide",
+  "provider": "example_module",
   "data": {}
 }
 ```
@@ -230,7 +220,7 @@ chiribana-api capability.resolve <capability>
   "capability": "tee.keybox",
   "providers": [
     {
-      "module": "oh_my_keymint",
+      "module": "example_module",
       "capability": "tee.keybox",
       "priority": 100,
       "methods": ["read", "validate", "replace"],
@@ -239,7 +229,7 @@ chiribana-api capability.resolve <capability>
     }
   ],
   "selected": {
-    "module": "oh_my_keymint",
+    "module": "example_module",
     "methods": ["read", "validate", "replace"],
     "priority": 100,
     "entry": "bin/chiribana-provider"

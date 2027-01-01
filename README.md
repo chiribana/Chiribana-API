@@ -135,7 +135,6 @@ Chiribana-API/
 - [架构](docs/ARCHITECTURE.md)
 - [API 命令与返回格式](docs/API.md)
 - [模块接入指南](docs/MODULE-GUIDE.md)
-- [模块适配记录](docs/ADAPTATION.md)
 - [WebUI](docs/WEBUI.md)
 
 ## 规范
@@ -144,22 +143,10 @@ Chiribana-API/
 - [Group Schema](spec/group.schema.json)
 - [Provider 协议](spec/provider-protocol.md)
 - [TEE 能力目录](spec/capabilities.tee.json)
-- [HMA 能力目录](spec/capabilities.hma.json)
 - [TEE Group](spec/groups/tee.json)
 - [隐藏 Group](spec/groups/hide.json)
 - [存储 Group](spec/groups/storage.json)
 
 ## 模块命名空间
 
-```text
-chiribana:group.tee
-chiribana:group.hide
-chiribana:group.storage
-oh_my_keymint
-rkp_mfr_auto
-hma_oss_zygisk
-tosya
-zygisk_fusehide
-```
-
-API 核心不定义具体模块的业务逻辑；模块通过自己的 manifest 和 provider 提供能力。
+模块 ID 与 capability 由各模块自己的 manifest 声明。API 不维护第三方模块名单，也不包含特定模块的业务逻辑。

@@ -27,6 +27,8 @@ pub struct Manifest {
     pub provides: HashMap<String, Provider>,
     #[serde(default)]
     pub events: Events,
+    #[serde(default)]
+    pub capability_catalog: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

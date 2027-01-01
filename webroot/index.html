@@ -1788,7 +1788,7 @@
             <div class="menu-host-item">
               <button class="menu-host-row" type="button" data-menu-host="chiribana:group.hide">
                 <span class="menu-host-main">
-                  <span class="menu-host-name">HMA-OSS</span>
+                  <span class="menu-host-name">示例模块</span>
                   <span class="menu-host-meta">隐藏组 · 应用隐藏与存储路径</span>
                 </span>
                 <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
@@ -1797,7 +1797,7 @@
             <div class="menu-host-item">
               <button class="menu-host-row" type="button" data-menu-host="chiribana:group.tee">
                 <span class="menu-host-main">
-                  <span class="menu-host-name">CustomMyKeymint</span>
+                  <span class="menu-host-name">示例模块</span>
                   <span class="menu-host-meta">TEE 组 · Keybox 与 Keystore</span>
                 </span>
                 <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
@@ -1980,16 +1980,16 @@
       const menuHostButtons = Array.from(document.querySelectorAll('[data-menu-host]'));
       const MENU_HOSTS = {
         'chiribana:group.hide': {
-          name: 'HMA-OSS',
+          name: '示例模块',
           subtitle: '隐藏组',
-          description: '这里将聚合 HMA-OSS、Tosya 和 FuseHide 的隐藏应用与存储菜单。',
-          sources: ['HMA-OSS', 'Tosya', 'FuseHide'],
+          description: '这里将聚合 示例模块、示例模块 和 示例模块 的隐藏应用与存储菜单。',
+          sources: [],
         },
         'chiribana:group.tee': {
-          name: 'CustomMyKeymint',
+          name: '示例模块',
           subtitle: 'TEE 组',
-          description: '这里将聚合 CustomMyKeymint 和 RKP Manufacturer Auto-Match 的 keybox、keystore 与 RKP 菜单。',
-          sources: ['CustomMyKeymint', 'RKP Manufacturer Auto-Match'],
+          description: '这里将聚合 示例模块 和 示例模块 的 keybox、keystore 与 remote provisioning 菜单。',
+          sources: [],
         },
       };
       let selectedModule = null;

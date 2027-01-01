@@ -35,9 +35,9 @@ API 核心解析 capability 后调用：
 示例：
 
 ```sh
-oh_my_keymint/bin/chiribana-provider tee.keybox read
-oh_my_keymint/bin/chiribana-provider tee.keybox validate
-rkp_mfr_auto/bin/chiribana-provider tee.rkp status
+example_module/bin/chiribana-provider tee.keybox read
+example_module/bin/chiribana-provider tee.keybox validate
+example_module/bin/chiribana-provider tee.rkp status
 ```
 
 Provider 不得要求调用方知道 provider 的具体模块名。
@@ -169,10 +169,10 @@ permission_denied
 Provider 的归属由模块 ID 决定：
 
 ```text
-oh_my_keymint:tee.keybox
-oh_my_keymint:tee.identity
-rkp_mfr_auto:tee.rkp
-rkp_mfr_auto:tee.kernel
+example_module:example.capability
+example_module:example.capability
+example_module:example.capability
+example_module:example.capability
 ```
 
 调用方使用 capability：
@@ -187,6 +187,6 @@ tee.kernel
 不能直接依赖：
 
 ```text
-oh_my_keymint
-rkp_mfr_auto
+example_module
+example_module
 ```

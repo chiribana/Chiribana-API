@@ -2,7 +2,7 @@
   "api": 1,
   "id": "chiribana:group.tee",
   "title": "TEE",
-  "description": "TEE keybox、identity、keystore、RKP 与 kernel 能力工具集",
+  "description": "TEE keybox、identity、keystore、remote provisioning 与 kernel 能力工具集",
   "order": 10,
   "capabilities": [
     "tee.keybox",
