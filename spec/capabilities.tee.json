@@ -45,7 +45,10 @@
       "id": "tee.rkp.local",
       "description": "本地 remote provisioning 签发能力",
       "methods": [
-        "local"
+        "local",
+        "status",
+        "list",
+        "import"
       ]
     },
     {

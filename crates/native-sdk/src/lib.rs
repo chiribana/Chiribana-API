@@ -34,6 +34,12 @@ pub fn success(data: Value) -> Value {
     json!({"apiVersion": 1, "ok": true, "data": data})
 }
 
+pub fn success_with_events(data: Value, events: Value) -> Value {
+    let mut value = success(data);
+    value["events"] = events;
+    value
+}
+
 pub fn error(code: impl Into<String>, message: impl Into<String>) -> Value {
     json!({
         "apiVersion": 1,
