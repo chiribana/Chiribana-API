@@ -103,6 +103,7 @@ versionCode           模块版本代码
 groups                声明的 group
 requires              硬性 capability 依赖
 optionalRequires      可选 capability 依赖
+conflicts             冲突声明（capability 或 module id）
 provides              capability 到 provider 的映射
 valid                 manifest 和硬依赖是否有效
 errors                manifest / 依赖错误
@@ -232,12 +233,14 @@ chiribana-api capability.resolve <capability>
     "module": "example_module",
     "methods": ["read", "validate", "replace"],
     "priority": 100,
-    "entry": "bin/chiribana-provider"
+    "entry": "bin/chiribana-provider",
+    "version": "1.0.0",
+    "description": "Example capability"
   }
 }
 ```
 
-没有 provider 时 `selected` 为 `null`；多个相同优先级 provider 可能返回 `ambiguous`。
+没有 provider 时 `selected` 为 `null`；多个相同优先级 provider 可能返回 `ambiguous`。provider 的 `version` 和 `description` 会出现在 `providers` 与 `selected` 字段中。
 
 ### capability.call
 

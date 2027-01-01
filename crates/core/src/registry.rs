@@ -18,6 +18,7 @@ pub struct ModuleRecord {
     pub groups: Vec<String>,
     pub requires: Vec<String>,
     pub optional_requires: Vec<String>,
+    pub conflicts: Vec<String>,
     pub provides: HashMap<String, Provider>,
     pub valid: bool,
     pub errors: Vec<String>,
@@ -49,6 +50,8 @@ pub struct ProviderCandidate {
     pub priority: i64,
     pub methods: Vec<String>,
     pub entry: String,
+    pub version: String,
+    pub description: String,
     pub available: bool,
 }
 
@@ -155,6 +158,7 @@ impl Registry {
                         groups: manifest.groups.clone(),
                         requires: manifest.requires.clone(),
                         optional_requires: manifest.optional_requires.clone(),
+                        conflicts: manifest.conflicts.clone(),
                         provides: manifest.provides.clone(),
                         valid: true,
                         errors,
@@ -181,6 +185,7 @@ impl Registry {
                         groups: Vec::new(),
                         requires: Vec::new(),
                         optional_requires: Vec::new(),
+                        conflicts: Vec::new(),
                         provides: HashMap::new(),
                         valid: false,
                         errors,
@@ -197,6 +202,7 @@ impl Registry {
                             groups: Vec::new(),
                             requires: Vec::new(),
                             optional_requires: Vec::new(),
+                            conflicts: Vec::new(),
                             provides: HashMap::new(),
                             events: Default::default(),
                             capability_catalog: None,
@@ -211,7 +217,29 @@ impl Registry {
             .iter()
             .flat_map(|module| module.manifest.provides.keys().cloned())
             .collect();
+        let provider_modules: HashMap<String, Vec<String>> = {
+            let mut map: HashMap<String, Vec<String>> = HashMap::new();
+            for module in &modules {
+                for capability in module.manifest.provides.keys() {
+                    map.entry(capability.clone()).or_default().push(module.id.clone());
+                }
+            }
+            map
+        };
+        let module_ids: HashSet<String> = modules.iter().map(|module| module.id.clone()).collect();
         for module in &mut modules {
+            for conflict in &module.conflicts {
+                let provider_conflict = provider_modules
+                    .get(conflict)
+                    .is_some_and(|ids| ids.iter().any(|id| id != &module.id));
+                let module_conflict = conflict != &module.id && module_ids.contains(conflict);
+                if provider_conflict || module_conflict {
+                    module
+                        .errors
+                        .push(format!("conflict_detected: {conflict}"));
+                    module.valid = false;
+                }
+            }
             for capability in &module.requires {
                 if !all_capabilities.contains(capability) {
                     module
@@ -282,6 +310,8 @@ impl Registry {
                 priority: provider.priority,
                 methods: provider.methods.clone(),
                 entry,
+                version: provider.version.clone(),
+                description: provider.description.clone(),
                 available,
             });
         }

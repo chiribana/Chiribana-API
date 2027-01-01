@@ -56,7 +56,8 @@ description=Example module for Chiribana API
     "status": {
       "entry": "bin/chiribana-provider",
       "methods": ["get"],
-      "priority": 0
+      "priority": 0,
+      "version": "1.0.0"
     }
   },
   "events": {
@@ -77,6 +78,7 @@ versionCode       可选，整数版本代码
 groups            可选，group 列表
 requires          可选，硬依赖 capability
 optionalRequires  可选，软依赖 capability
+conflicts         可选，冲突 capability 或 module id
 provides          capability -> provider
 events            emits / listens
 ```

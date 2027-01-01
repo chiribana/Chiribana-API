@@ -270,6 +270,8 @@ fn run() -> Result<Value, ApiError> {
                     "methods": selection.provider.methods,
                     "priority": selection.provider.priority,
                     "entry": selection.provider.entry,
+                    "version": selection.provider.version,
+                    "description": selection.provider.description,
                 })),
                 Ok(None) => None,
                 Err(error) => return Err(error),

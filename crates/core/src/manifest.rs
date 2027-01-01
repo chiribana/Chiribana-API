@@ -24,6 +24,8 @@ pub struct Manifest {
     #[serde(default)]
     pub optional_requires: Vec<String>,
     #[serde(default)]
+    pub conflicts: Vec<String>,
+    #[serde(default)]
     pub provides: HashMap<String, Provider>,
     #[serde(default)]
     pub events: Events,
@@ -40,6 +42,8 @@ pub struct Provider {
     pub methods: Vec<String>,
     #[serde(default)]
     pub priority: i64,
+    #[serde(default)]
+    pub version: String,
     #[serde(default)]
     pub description: String,
     #[serde(default)]

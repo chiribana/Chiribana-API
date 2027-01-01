@@ -60,6 +60,13 @@
     },
     "capabilityCatalog": {
       "type": "string"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capability"
+      },
+      "uniqueItems": true
     }
   },
   "additionalProperties": false,
@@ -115,6 +122,9 @@
           "type": "integer",
           "minimum": 1000,
           "maximum": 60000
+        },
+        "version": {
+          "type": "string"
         }
       },
       "additionalProperties": true

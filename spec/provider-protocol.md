@@ -24,6 +24,8 @@ Provider 是模块对某个 capability 的实现。
 bin/chiribana-provider
 ```
 
+Provider 还可以声明 `version` 和 `description`，用于 service discovery；`priority` 用于多 provider 选择。
+
 ## 调用
 
 API 核心解析 capability 后调用：
