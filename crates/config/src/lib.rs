@@ -117,3 +117,18 @@ pub fn set(
     )?;
     Ok(result.get("data").cloned().unwrap_or(Value::Null))
 }
+
+pub fn apply(registry: &Registry, module_id: &str) -> Result<Value, ApiError> {
+    let result = call_module_capability(registry, module_id, "settings", "apply", &[])?;
+    Ok(result.get("data").cloned().unwrap_or(Value::Null))
+}
+
+pub fn applied(registry: &Registry, module_id: &str) -> Result<Value, ApiError> {
+    let result = call_module_capability(registry, module_id, "settings", "applied", &[])?;
+    Ok(result.get("data").cloned().unwrap_or(Value::Null))
+}
+
+pub fn restore_defaults(registry: &Registry, module_id: &str) -> Result<Value, ApiError> {
+    let result = call_module_capability(registry, module_id, "settings", "restoreDefaults", &[])?;
+    Ok(result.get("data").cloned().unwrap_or(Value::Null))
+}

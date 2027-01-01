@@ -321,6 +321,9 @@ capabilities.list
 config.schema <module>
 config.values <module>
 config.set <module> <key> <value>
+config.apply <module>
+config.applied <module>
+config.restoreDefaults <module>
 
 menu.get <group> [page]
 

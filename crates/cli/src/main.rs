@@ -142,6 +142,24 @@ fn run() -> Result<Value, ApiError> {
             let registry = load_registry()?;
             config_component::set(&registry, module, key, value)
         }
+        "config.apply" => {
+            require_root()?;
+            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let registry = load_registry()?;
+            config_component::apply(&registry, module)
+        }
+        "config.applied" => {
+            require_root()?;
+            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let registry = load_registry()?;
+            config_component::applied(&registry, module)
+        }
+        "config.restoreDefaults" => {
+            require_root()?;
+            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let registry = load_registry()?;
+            config_component::restore_defaults(&registry, module)
+        }
         "menu.get" => {
             require_root()?;
             let group = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;

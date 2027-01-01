@@ -255,11 +255,19 @@ chiribana-api capability.call <capability> <method> [args...]
 chiribana-api config.schema <module>
 chiribana-api config.values <module>
 chiribana-api config.set <module> <key> <value>
+chiribana-api config.apply <module>
+chiribana-api config.applied <module>
+chiribana-api config.restoreDefaults <module>
 ```
 
 - `config.schema` 返回 `settings` provider 的 schema。
 - `config.values` 调用模块的 `settings.values`。
 - `config.set` 调用模块的 `settings.set`。
+- `config.apply` 调用模块的 `settings.apply`。
+- `config.applied` 调用模块的 `settings.applied`。
+- `config.restoreDefaults` 调用模块的 `settings.restoreDefaults`。
+
+`settings` schema 可以通过 `commit`/`applied_method` 描述 draft/apply/applied 生命周期。
 
 ### 菜单
 
