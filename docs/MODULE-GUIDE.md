@@ -194,6 +194,7 @@ stdout 最大 256 KiB
 默认超时 5 秒
 超时由 provider 的 timeoutMs 覆盖，范围 1000..60000 ms
 stderr 不进入协议响应
+成功响应可选 events 数组，事件必须已在 events.emits 中声明
 ```
 
 ### 6.3 优先级

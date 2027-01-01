@@ -54,6 +54,36 @@ Provider 不得要求调用方知道 provider 的具体模块名。
 }
 ```
 
+provider 可以在成功响应中附带可选的 `events` 数组。API Core 会在 provider 调用成功后校验事件是否在模块 manifest 的 `events.emits` 中声明，并写入事件队列：
+
+```json
+{
+  "apiVersion": 1,
+  "ok": true,
+  "data": {
+    "generation": 42
+  },
+  "events": [
+    {
+      "event": "example_module:config.changed",
+      "payload": {
+        "generation": 42
+      }
+    }
+  ]
+}
+```
+
+限制：
+
+```text
+events 必须是数组
+单次响应最多 64 条事件
+event 必须在模块 manifest.events.emits 中声明
+payload 必须是合法 JSON
+事件写入失败时调用返回错误
+```
+
 失败：
 
 ```json

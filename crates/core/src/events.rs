@@ -89,6 +89,36 @@ pub fn emit(
     Ok(json!(record))
 }
 
+pub fn append_provider_events(
+    registry: &Registry,
+    source: &str,
+    events: &Value,
+) -> Result<(), ApiError> {
+    let list = events.as_array().ok_or_else(|| {
+        ApiError::new("invalid_provider_events", "provider events must be an array")
+    })?;
+    if list.len() > 64 {
+        return Err(ApiError::new(
+            "invalid_provider_events",
+            "provider returned more than 64 events",
+        ));
+    }
+    for item in list {
+        let event = item
+            .get("event")
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                ApiError::new("invalid_provider_events", "provider event is missing event name")
+            })?;
+        let payload = item
+            .get("payload")
+            .cloned()
+            .unwrap_or_else(|| json!({}));
+        emit(registry, source, event, payload)?;
+    }
+    Ok(())
+}
+
 pub fn queue(since: u64) -> Result<Value, ApiError> {
     let store = load_store()?;
     let events: Vec<EventRecord> = store

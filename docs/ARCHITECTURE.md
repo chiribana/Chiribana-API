@@ -282,6 +282,8 @@ Group 不参与 provider 选择
 /data/adb/chiribana/events.json
 ```
 
+provider 也可以在成功响应中返回 `events`，API Core 校验来源模块的 `events.emits` 后写入同一个事件队列。这样模块的配置写入和事件发布可以在一次 provider 调用中完成，不需要 provider 递归调用 `events.emit`。
+
 可用环境变量 `CHIRIBANA_EVENTS_FILE` 覆盖。事件队列最多保留 256 条记录。
 
 APIs：

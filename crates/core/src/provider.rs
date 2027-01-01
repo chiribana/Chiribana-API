@@ -18,6 +18,7 @@ fn timeout_from_provider(provider: &crate::manifest::Provider) -> Duration {
 }
 
 fn invoke_provider(
+    registry: &Registry,
     entry_path: &Path,
     module_dir: &Path,
     provider_module: &str,
@@ -141,6 +142,10 @@ fn invoke_provider(
         return Err(ApiError::new(code, message));
     }
 
+    if let Some(events) = envelope.get("events") {
+        crate::events::append_provider_events(registry, provider_module, events)?;
+    }
+
     let data = envelope.get("data").cloned().unwrap_or(Value::Null);
     Ok(json!({
         "capability": capability,
@@ -205,6 +210,7 @@ pub fn call_capability(
         .map(timeout_from_provider)
         .unwrap_or(PROVIDER_TIMEOUT);
     invoke_provider(
+        registry,
         &selection.entry_path,
         &selection.module_dir,
         &selection.provider.module,
@@ -253,6 +259,7 @@ pub fn call_module_capability(
         .unwrap_or_else(|| "bin/chiribana-provider".to_string());
     let entry_path = module.dir.join(&entry);
     invoke_provider(
+        registry,
         &entry_path,
         &module.dir,
         module_id,
