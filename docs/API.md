@@ -154,13 +154,27 @@ chiribana-api groups.get <group>
 ### capabilities.list
 
 ```sh
-chiribana-api capabilities.list
+chiribana-api capabilities.list [domain]
 ```
 
-返回内置能力目录。当前目录位于：
+返回能力目录。`domain` 省略时为 `tee`；当前支持：
 
 ```text
-spec/capabilities.tee.json
+tee → spec/capabilities.tee.json
+hma → spec/capabilities.hma.json
+```
+
+`hma` 域包含：
+
+```text
+hma.scope
+hma.rules
+hma.templates
+hma.settings-templates
+hma.presets
+hma.defaults
+hma.hooks
+hma.stats
 ```
 
 示例：

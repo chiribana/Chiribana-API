@@ -36,6 +36,7 @@ const TEE_GROUP_JSON: &str = include_str!("../../../spec/groups/tee.json");
 const HIDE_GROUP_JSON: &str = include_str!("../../../spec/groups/hide.json");
 const STORAGE_GROUP_JSON: &str = include_str!("../../../spec/groups/storage.json");
 const TEE_CAPABILITIES_JSON: &str = include_str!("../../../spec/capabilities.tee.json");
+const HMA_CAPABILITIES_JSON: &str = include_str!("../../../spec/capabilities.hma.json");
 
 pub fn builtin_groups() -> Result<Vec<Group>, ApiError> {
     let tee: Group = serde_json::from_str(TEE_GROUP_JSON)
@@ -47,9 +48,23 @@ pub fn builtin_groups() -> Result<Vec<Group>, ApiError> {
     Ok(vec![hide, storage, tee])
 }
 
-pub fn builtin_capabilities() -> Result<CapabilityCatalog, ApiError> {
-    serde_json::from_str(TEE_CAPABILITIES_JSON)
+pub fn builtin_capabilities_for(domain: &str) -> Result<CapabilityCatalog, ApiError> {
+    let text = match domain {
+        "tee" => TEE_CAPABILITIES_JSON,
+        "hma" => HMA_CAPABILITIES_JSON,
+        _ => {
+            return Err(ApiError::new(
+                "capability_domain_unknown",
+                format!("unknown capability domain: {domain}"),
+            ));
+        }
+    };
+    serde_json::from_str(text)
         .map_err(|error| ApiError::new("capability_invalid", error.to_string()))
+}
+
+pub fn builtin_capabilities() -> Result<CapabilityCatalog, ApiError> {
+    builtin_capabilities_for("tee")
 }
 
 pub fn group_map(groups: &[Group]) -> HashMap<String, Group> {

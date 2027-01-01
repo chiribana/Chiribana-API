@@ -1,6 +1,6 @@
 use chiribana_core::contract::{write_data, write_error, ApiError};
 use chiribana_core::events as core_events;
-use chiribana_core::groups::{builtin_capabilities, Group};
+use chiribana_core::groups::{builtin_capabilities, builtin_capabilities_for, Group};
 use chiribana_core::provider::{call_capability, call_module_capability};
 use chiribana_core::registry::Registry;
 use chiribana_core::system;
@@ -87,7 +87,8 @@ fn run() -> Result<Value, ApiError> {
             serde_json::to_value(group).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
         }
         "capabilities.list" => {
-            let catalog = builtin_capabilities()?;
+            let domain = args.get(1).map(String::as_str).unwrap_or("tee");
+            let catalog = builtin_capabilities_for(domain)?;
             serde_json::to_value(catalog).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
         }
         "config.schema" => {

@@ -144,6 +144,7 @@ Chiribana-API/
 - [Group Schema](spec/group.schema.json)
 - [Provider 协议](spec/provider-protocol.md)
 - [TEE 能力目录](spec/capabilities.tee.json)
+- [HMA 能力目录](spec/capabilities.hma.json)
 - [TEE Group](spec/groups/tee.json)
 - [隐藏 Group](spec/groups/hide.json)
 - [存储 Group](spec/groups/storage.json)
