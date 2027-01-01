@@ -26,6 +26,18 @@ bin/chiribana-provider
 
 Provider 还可以声明 `version` 和 `description`，用于 service discovery；`priority` 用于多 provider 选择。
 
+原生 Android provider 可以声明：
+
+```json
+{
+  "transport": "app_process",
+  "classpath": "manager.apk",
+  "class": "org.example.Provider"
+}
+```
+
+API Core 会直接执行 `app_process /system/bin <class> <capability> <method> [args...]`，并把 `CLASSPATH` 指向模块目录内的 classpath 文件。默认的 `exec` transport 仍然使用 `entry`。
+
 ## 调用
 
 API 核心解析 capability 后调用：

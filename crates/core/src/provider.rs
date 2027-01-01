@@ -9,7 +9,6 @@ use std::thread;
 use std::time::Duration;
 use wait_timeout::ChildExt;
 
-const PROVIDER_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_OUTPUT: usize = 256 * 1024;
 
 fn timeout_from_provider(provider: &crate::manifest::Provider) -> Duration {
@@ -70,7 +69,7 @@ fn invoke_provider(
                 true
             }
         };
-        let mut value = if executable {
+        let value = if executable {
             Command::new(entry_path)
         } else {
             let mut value = Command::new("sh");
