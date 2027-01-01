@@ -32,6 +32,9 @@ object ChiribanaNative {
 
 
     @JvmStatic
+    fun versionMatches(actual: Int, expected: Int): Boolean = actual == expected
+
+    @JvmStatic
     fun readText(file: File): String = file.readText()
 
     @JvmStatic

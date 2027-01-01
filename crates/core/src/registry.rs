@@ -207,6 +207,7 @@ impl Registry {
                             requires: Vec::new(),
                             optional_requires: Vec::new(),
                             conflicts: Vec::new(),
+                            hooks: Vec::new(),
                             provides: HashMap::new(),
                             events: Default::default(),
                             capability_catalog: None,

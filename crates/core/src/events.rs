@@ -18,6 +18,10 @@ pub struct EventRecord {
     pub deliveries: Vec<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub idempotency_key: Option<String>,
+    #[serde(default)]
+    pub attempts: u32,
+    #[serde(default)]
+    pub confirmed: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -101,6 +105,8 @@ pub fn emit_with_key(
         delivered: false,
         deliveries: Vec::new(),
         idempotency_key: idempotency_key.map(str::to_string),
+        attempts: 0,
+        confirmed: false,
     };
     store.events.push(record.clone());
     if store.events.len() > 256 {
@@ -167,6 +173,7 @@ pub fn dispatch(registry: &Registry) -> Result<Value, ApiError> {
     let mut store = load_store()?;
     let mut results = Vec::new();
     for record in store.events.iter_mut().filter(|record| !record.delivered) {
+        record.attempts = record.attempts.saturating_add(1);
         let mut deliveries = Vec::new();
         let mut success = true;
         let mut saw_listener = false;
@@ -206,16 +213,54 @@ pub fn dispatch(registry: &Registry) -> Result<Value, ApiError> {
             }
         }
         record.deliveries = deliveries.clone();
-        if !saw_listener || success {
+        if !saw_listener {
+            record.delivered = true;
+            record.confirmed = true;
+        } else if success {
             record.delivered = true;
         }
         results.push(json!({
             "seq": record.seq,
             "event": record.event,
             "delivered": record.delivered,
+            "confirmed": record.confirmed,
+            "attempts": record.attempts,
             "deliveries": deliveries,
         }));
     }
     save_store(&store)?;
     Ok(json!({"results": results}))
+}
+pub fn acknowledge(seq: u64) -> Result<Value, ApiError> {
+    let mut store = load_store()?;
+    let record = store
+        .events
+        .iter_mut()
+        .find(|record| record.seq == seq)
+        .ok_or_else(|| ApiError::new("event_not_found", format!("event not found: {seq}")))?;
+    if !record.delivered {
+        return Err(ApiError::new("event_not_delivered", "event has not been delivered"));
+    }
+    record.confirmed = true;
+    let result = record.clone();
+    save_store(&store)?;
+    Ok(json!(result))
+}
+
+pub fn retry(seq: u64) -> Result<Value, ApiError> {
+    let mut store = load_store()?;
+    let record = store
+        .events
+        .iter_mut()
+        .find(|record| record.seq == seq)
+        .ok_or_else(|| ApiError::new("event_not_found", format!("event not found: {seq}")))?;
+    if record.confirmed {
+        return Err(ApiError::new("event_confirmed", "confirmed event cannot be retried"));
+    }
+    record.delivered = false;
+    record.confirmed = false;
+    record.attempts = 0;
+    let result = record.clone();
+    save_store(&store)?;
+    Ok(json!(result))
 }

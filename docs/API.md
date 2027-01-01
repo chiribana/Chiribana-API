@@ -347,6 +347,9 @@ chiribana-api events.dispatch
 - `events.poll` 调用指定模块的 `events.poll` provider。
 - `events.queue` 返回序号大于 `since` 的事件记录。
 - `events.dispatch` 将未投递事件发送给声明监听该事件的模块；模块可在 manifest 的 `events.priorities` 中按事件设置优先级，优先级高的先接收。
+- `events.ack <seq>`（别名 `events.confirm`）确认已投递事件。
+- `events.retry <seq>` 清除未确认事件的投递状态，重新 dispatch。
+- 事件记录包含 `attempts`、`delivered`、`confirmed`。
 
 事件存储路径默认是：
 
@@ -396,4 +399,70 @@ capability.resolve / capability.call
 system.info
 capabilities.list
 debug.group
+```
+
+
+## Hook extension points
+
+模块可以在 manifest 中声明 hook 绑定：
+
+```json
+{
+  "hooks": [
+    {
+      "point": "example.before_update",
+      "capability": "example.hooks",
+      "method": "beforeUpdate",
+      "priority": 100
+    }
+  ]
+}
+```
+
+API 提供：
+
+```sh
+chiribana-api hooks.list
+chiribana-api hooks.invoke <point> '<payload-json>'
+```
+
+`hooks.invoke` 按 priority 降序调用绑定的 provider 方法。hook 返回：
+
+```json
+{
+  "cancel": true
+}
+```
+
+可以停止后续 hook；返回：
+
+```json
+{
+  "replace": {"new": "payload"}
+}
+```
+
+可以替换后续 hook 收到的 payload。
+
+Hook 是服务总线上的扩展点机制，不是 JVM 方法 hook。
+
+## Provider health
+
+```sh
+chiribana-api providers.health
+chiribana-api providers.health <capability>
+```
+
+返回每个 provider 的：
+
+```text
+available
+transport
+entry
+classpath
+class
+binderService
+priority
+version
+methods
 ```

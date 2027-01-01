@@ -26,11 +26,26 @@ pub struct Manifest {
     #[serde(default)]
     pub conflicts: Vec<String>,
     #[serde(default)]
+    pub hooks: Vec<HookDefinition>,
+    #[serde(default)]
     pub provides: HashMap<String, Provider>,
     #[serde(default)]
     pub events: Events,
     #[serde(default)]
     pub capability_catalog: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HookDefinition {
+    #[serde(default)]
+    pub point: String,
+    #[serde(default)]
+    pub capability: String,
+    #[serde(default)]
+    pub method: String,
+    #[serde(default)]
+    pub priority: i64,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

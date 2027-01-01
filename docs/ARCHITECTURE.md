@@ -415,3 +415,10 @@ WebUI 的布局与接口约定见 [WEBUI.md](WEBUI.md)。
 ## 12. 模块命名空间
 
 模块 ID、capability 和 event 由模块 manifest 自行声明。API 不维护固定模块名单，也不包含特定模块的业务逻辑。
+
+
+## Extension points and event acknowledgement
+
+`hooks` manifest 绑定为模块间扩展点；`hooks.invoke` 按 priority 调用 provider 方法，支持 `cancel` 和 `replace`。
+
+事件记录增加 `attempts` 和 `confirmed`。`events.dispatch` 投递失败时保留未投递状态；`events.ack` 确认，`events.retry` 复位未确认事件。

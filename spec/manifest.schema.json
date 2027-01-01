@@ -67,6 +67,31 @@
         "$ref": "#/$defs/capability"
       },
       "uniqueItems": true
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "point",
+          "capability",
+          "method"
+        ],
+        "properties": {
+          "point": {
+            "type": "string"
+          },
+          "capability": {
+            "$ref": "#/$defs/capability"
+          },
+          "method": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer"
+          }
+        }
+      }
     }
   },
   "additionalProperties": false,

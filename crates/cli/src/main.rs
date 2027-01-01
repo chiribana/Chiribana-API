@@ -1,6 +1,7 @@
 use chiribana_core::contract::{write_data, write_error, ApiError};
 use chiribana_core::events as core_events;
 use chiribana_core::groups::{builtin_capabilities, CapabilityCatalog, Group};
+use chiribana_core::hooks as core_hooks;
 use chiribana_core::provider::{call_capability, call_module_capability};
 use chiribana_core::registry::Registry;
 use chiribana_core::system;
@@ -12,6 +13,7 @@ use chiribana_events as events_component;
 use chiribana_logs as logs_component;
 use chiribana_menu as menu_component;
 use chiribana_update as update_component;
+use std::collections::BTreeSet;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -249,6 +251,74 @@ fn run() -> Result<Value, ApiError> {
             require_root()?;
             let registry = load_registry()?;
             core_events::dispatch(&registry)
+        }
+        "events.ack" | "events.confirm" => {
+            require_root()?;
+            let seq = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "event sequence is required"))?
+                .parse::<u64>()
+                .map_err(|error| ApiError::new("invalid_arguments", error.to_string()))?;
+            core_events::acknowledge(seq)
+        }
+        "events.retry" => {
+            require_root()?;
+            let seq = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "event sequence is required"))?
+                .parse::<u64>()
+                .map_err(|error| ApiError::new("invalid_arguments", error.to_string()))?;
+            core_events::retry(seq)
+        }
+        "hooks.list" => {
+            require_root()?;
+            let registry = load_registry()?;
+            Ok(core_hooks::list(&registry))
+        }
+        "hooks.invoke" => {
+            require_root()?;
+            let point = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "hook point is required"))?;
+            let payload = match args.get(2) {
+                Some(value) => serde_json::from_str::<Value>(value)
+                    .map_err(|error| ApiError::new("invalid_payload", error.to_string()))?,
+                None => json!({}),
+            };
+            let registry = load_registry()?;
+            core_hooks::invoke(&registry, point, payload)
+        }
+        "providers.health" => {
+            require_root()?;
+            let registry = load_registry()?;
+            let filter = args.get(1).map(String::as_str);
+            let mut capabilities = BTreeSet::new();
+            for module in registry.modules() {
+                for capability in module.manifest.provides.keys() {
+                    if filter.map(|value| value == capability).unwrap_or(true) {
+                        capabilities.insert(capability.clone());
+                    }
+                }
+            }
+            let mut providers = Vec::new();
+            for capability in capabilities {
+                for candidate in registry.candidates(&capability) {
+                    providers.push(json!({
+                        "module": candidate.module,
+                        "capability": candidate.capability,
+                        "available": candidate.available,
+                        "transport": candidate.transport,
+                        "entry": candidate.entry,
+                        "classpath": candidate.classpath,
+                        "class": candidate.class,
+                        "binderService": candidate.binder_service,
+                        "priority": candidate.priority,
+                        "version": candidate.version,
+                        "methods": candidate.methods,
+                    }));
+                }
+            }
+            Ok(json!({"providers": providers, "count": providers.len()}))
         }
         "provider.call" => {
             require_root()?;
