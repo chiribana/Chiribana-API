@@ -199,6 +199,7 @@ impl Registry {
                             optional_requires: Vec::new(),
                             provides: HashMap::new(),
                             events: Default::default(),
+                            capability_catalog: None,
                         },
                     });
                 }
