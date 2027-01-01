@@ -50,6 +50,23 @@ object ChiribanaNative {
     }
 
     @JvmStatic
+    fun backupEnvelope(moduleId: String, payload: Any?): JSONObject =
+        JSONObject()
+            .put("format", 1)
+            .put("module", moduleId)
+            .put("payload", payload ?: JSONObject.NULL)
+
+    @JvmStatic
+    fun unwrapBackup(moduleId: String, raw: String): String {
+        val value = JSONObject(raw)
+        val payload = value.optJSONObject("payload")
+        if (payload == null) return raw
+        val source = value.optString("module")
+        if (source.isNotEmpty() && source != moduleId) return raw
+        return payload.toString()
+    }
+
+    @JvmStatic
     fun getService(name: String): IBinder? = try {
         val manager = Class.forName("android.os.ServiceManager")
         manager.getMethod("getService", String::class.java)
