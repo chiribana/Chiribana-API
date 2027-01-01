@@ -1,22 +1,30 @@
-use chiribana_core::contract::{write_data, write_error, ApiError};
-use chiribana_core::events as core_events;
-use chiribana_core::groups::{builtin_capabilities, CapabilityCatalog, Group};
-use chiribana_core::hooks as core_hooks;
-use chiribana_core::provider::{call_capability, call_module_capability};
-use chiribana_core::registry::Registry;
-use chiribana_core::system;
-use serde_json::{json, Value};
+mod command_table;
+mod diagnostics;
+mod management;
 use chiribana_apps as apps_component;
 use chiribana_backup as backup_component;
 use chiribana_config as config_component;
+use chiribana_core::contract::{write_data, write_error, ApiError};
+use chiribana_core::events as core_events;
+use chiribana_core::groups::{builtin_catalogs, CapabilityCatalog, Group, DEFAULT_DOMAIN};
+use chiribana_core::hooks as core_hooks;
+use chiribana_core::provider::{call_capability, call_module_capability};
+use chiribana_core::registry::Registry;
+use chiribana_core::{metrics, services, system, tasks};
 use chiribana_events as events_component;
 use chiribana_logs as logs_component;
 use chiribana_menu as menu_component;
 use chiribana_update as update_component;
-use std::collections::BTreeSet;
+use serde_json::{json, Value};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+
+fn caller_id() -> Option<String> {
+    env::var_os("CHIRIBANA_CALLER")
+        .filter(|v| !v.is_empty())
+        .map(|v| v.to_string_lossy().into_owned())
+}
 
 fn api_dir() -> PathBuf {
     if let Ok(value) = env::var("CHIRIBANA_API_DIR") {
@@ -37,7 +45,7 @@ fn modules_dir() -> PathBuf {
 }
 
 fn require_root() -> Result<(), ApiError> {
-    if unsafe { libc::geteuid() } != 0 {
+    if !system::is_root() {
         return Err(ApiError::new("permission_denied", "root is required"));
     }
     Ok(())
@@ -48,28 +56,48 @@ fn load_registry() -> Result<Registry, ApiError> {
 }
 
 fn load_capability_catalog(domain: &str) -> Result<CapabilityCatalog, ApiError> {
-    if domain == "tee" {
-        return builtin_capabilities();
+    if let Some(builtin) = builtin_catalogs()?.into_iter().find(|c| c.domain == domain) {
+        return Ok(builtin);
     }
     require_root()?;
     let registry = load_registry()?;
-    for module in registry.modules() {
-        let Some(relative) = module.manifest.capability_catalog.as_deref() else {
+    let mut found = None;
+    for module in registry.modules().iter().filter(|m| m.valid) {
+        let Some(relative) = module.manifest.capability_catalog.as_deref() else { continue };
+        let Some(path) = chiribana_core::manifest::module_file(&module.dir, relative) else {
             continue;
         };
-        let path = module.dir.join(relative);
-        let text = fs::read_to_string(&path).map_err(|error| {
-            ApiError::new(
-                "capability_catalog_unavailable",
-                format!("cannot read {}: {error}", path.display()),
-            )
-        })?;
-        let catalog: CapabilityCatalog = serde_json::from_str(&text).map_err(|error| {
-            ApiError::new("capability_invalid", error.to_string())
-        })?;
-        if catalog.domain == domain {
-            return Ok(catalog);
+        let Some(catalog) = fs::read_to_string(path)
+            .ok()
+            .and_then(|text| serde_json::from_str::<CapabilityCatalog>(&text).ok())
+        else {
+            continue;
+        };
+        if catalog.domain != domain {
+            continue;
         }
+        if catalog.api != 1
+            || catalog.capabilities.iter().any(|c| {
+                (!c.authority.is_empty() && c.authority != module.id)
+                    || !module.provides.get(&c.id).is_some_and(|p| {
+                        p.methods.is_empty() || c.methods.iter().all(|m| p.methods.contains(m))
+                    })
+            })
+        {
+            return Err(ApiError::new(
+                "capability_invalid",
+                format!("catalog does not match {}", module.id),
+            ));
+        }
+        if found.replace(catalog).is_some() {
+            return Err(ApiError::new(
+                "ambiguous_catalog",
+                format!("multiple catalogs for {domain}"),
+            ));
+        }
+    }
+    if let Some(catalog) = found {
+        return Ok(catalog);
     }
     Err(ApiError::new(
         "capability_domain_unknown",
@@ -81,153 +109,205 @@ fn group_json(group: &Group) -> Value {
     serde_json::to_value(group).unwrap_or(Value::Null)
 }
 
-fn run() -> Result<Value, ApiError> {
-    let args: Vec<String> = env::args().skip(1).collect();
+fn argument(args: &[String], index: usize) -> Result<&str, ApiError> {
+    args.get(index)
+        .map(String::as_str)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| ApiError::new("invalid_arguments", format!("missing argument {index}")))
+}
+fn number<T: std::str::FromStr>(input: &str) -> Result<T, ApiError> {
+    input.parse().map_err(|_| ApiError::new("invalid_arguments", "expected unsigned integer"))
+}
+fn parse_json(input: &str) -> Result<Value, ApiError> {
+    serde_json::from_str(input).map_err(|e| ApiError::new("invalid_arguments", e.to_string()))
+}
+
+fn modules_snapshot(r: &Registry) -> Value {
+    json!({ "modules": r.modules,"installedCount":r.installed_count })
+}
+fn groups_snapshot(r: &Registry) -> Value {
+    json!({"groups":r.group_infos()})
+}
+fn run(args: Vec<String>) -> Result<Value, ApiError> {
     let method = args.first().map(String::as_str).unwrap_or("");
+    if let Some(command) = command_table::find(method) {
+        return command.execute(&args);
+    }
     match method {
         "system.info" => {
             let info = system::info(&api_dir());
-            serde_json::to_value(info).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
-        }
-        "modules.list" => {
-            require_root()?;
-            let registry = load_registry()?;
-            serde_json::to_value(json!({ "modules": registry.modules }))
+            serde_json::to_value(info)
                 .map_err(|error| ApiError::new("serialize_failed", error.to_string()))
-        }
-        "modules.get" => {
-            require_root()?;
-            let id = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            let module = registry
-                .module(id)
-                .ok_or_else(|| ApiError::new("module_not_found", format!("module not found: {id}")))?;
-            serde_json::to_value(module).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
-        }
-        "groups.list" => {
-            require_root()?;
-            let registry = load_registry()?;
-            serde_json::to_value(json!({ "groups": registry.group_infos() }))
-                .map_err(|error| ApiError::new("serialize_failed", error.to_string()))
-        }
-        "groups.get" => {
-            require_root()?;
-            let id = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;
-            let registry = load_registry()?;
-            let group = registry
-                .group(id)
-                .ok_or_else(|| ApiError::new("group_not_found", format!("group not found: {id}")))?;
-            serde_json::to_value(group).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
         }
         "capabilities.list" => {
-            let domain = args.get(1).map(String::as_str).unwrap_or("tee");
+            let domain = args.get(1).map(String::as_str).unwrap_or(DEFAULT_DOMAIN.trim());
             let catalog = load_capability_catalog(domain)?;
-            serde_json::to_value(catalog).map_err(|error| ApiError::new("serialize_failed", error.to_string()))
+            serde_json::to_value(catalog)
+                .map_err(|error| ApiError::new("serialize_failed", error.to_string()))
+        }
+        "services.health" | "services.start" | "services.stop" | "services.reload"
+        | "services.restart" => {
+            require_root()?;
+            if args.len() != 2 {
+                return Err(ApiError::new("invalid_arguments", "expected one module id"));
+            }
+            services::call(&load_registry()?, argument(&args, 1)?, &method["services.".len()..])
+        }
+        "tasks.worker" | "tasks.progress" => {
+            require_root()?;
+            let id = number(argument(&args, 1)?)?;
+            if method == "tasks.progress" {
+                tasks::progress(id, number(argument(&args, 2)?)?)
+            } else {
+                tasks::work(id, load_registry)
+            }
         }
         "config.schema" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             config_component::schema_value(&registry, module)
         }
         "config.values" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             config_component::values(&registry, module)
         }
         "config.set" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let key = args.get(2).ok_or_else(|| ApiError::new("invalid_arguments", "setting key is required"))?;
-            let value = args.get(3).ok_or_else(|| ApiError::new("invalid_arguments", "setting value is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let key = args
+                .get(2)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "setting key is required"))?;
+            let value = args
+                .get(3)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "setting value is required"))?;
             let registry = load_registry()?;
             config_component::set(&registry, module, key, value)
         }
         "config.apply" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             config_component::apply(&registry, module)
         }
         "config.applied" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             config_component::applied(&registry, module)
         }
         "config.restoreDefaults" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             config_component::restore_defaults(&registry, module)
         }
         "menu.get" => {
             require_root()?;
-            let group = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;
+            let group = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;
             let page = args.get(2).map(String::as_str).unwrap_or("");
             let registry = load_registry()?;
             menu_component::get(&registry, group, page)
         }
         "apps.list" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             apps_component::list(&registry, module)
         }
         "apps.detail" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let package = args.get(2).ok_or_else(|| ApiError::new("invalid_arguments", "package is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let package = args
+                .get(2)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "package is required"))?;
             let registry = load_registry()?;
             apps_component::detail(&registry, module, package)
         }
         "status.get" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             call_module_capability(&registry, module, "status", "get", &[])
         }
         "logs.read" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             logs_component::read(&registry, module, &args[2..])
         }
         "logs.clear" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             logs_component::clear(&registry, module)
         }
         "backup.export" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             backup_component::export(&registry, module, &args[2..])
         }
         "backup.restore" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             backup_component::restore(&registry, module, &args[2..])
         }
         "update.check" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             update_component::check(&registry, module)
         }
         "events.poll" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             events_component::poll(&registry, module, &args[2..])
         }
         "events.emit" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "source module is required"))?;
-            let event = args.get(2).ok_or_else(|| ApiError::new("invalid_arguments", "event id is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "source module is required"))?;
+            let event = args
+                .get(2)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "event id is required"))?;
             let payload = match args.get(3) {
                 Some(value) => serde_json::from_str::<Value>(value)
                     .map_err(|error| ApiError::new("invalid_payload", error.to_string()))?,
@@ -237,38 +317,14 @@ fn run() -> Result<Value, ApiError> {
             let key = args.get(4).map(String::as_str);
             core_events::emit_with_key(&registry, module, event, payload, key)
         }
-        "events.queue" => {
+        "events.dispatchAsync" => {
             require_root()?;
-            let since = args
-                .get(1)
-                .map(|value| value.parse::<u64>())
-                .transpose()
-                .map_err(|error| ApiError::new("invalid_arguments", error.to_string()))?
-                .unwrap_or(0);
-            core_events::queue(since)
+            tasks::start(&load_registry()?, tasks::Job::Dispatch { event: args.get(1).cloned() })
         }
         "events.dispatch" => {
             require_root()?;
             let registry = load_registry()?;
-            core_events::dispatch(&registry)
-        }
-        "events.ack" | "events.confirm" => {
-            require_root()?;
-            let seq = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "event sequence is required"))?
-                .parse::<u64>()
-                .map_err(|error| ApiError::new("invalid_arguments", error.to_string()))?;
-            core_events::acknowledge(seq)
-        }
-        "events.retry" => {
-            require_root()?;
-            let seq = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "event sequence is required"))?
-                .parse::<u64>()
-                .map_err(|error| ApiError::new("invalid_arguments", error.to_string()))?;
-            core_events::retry(seq)
+            core_events::dispatch_event(&registry, args.get(1).map(String::as_str))
         }
         "hooks.list" => {
             require_root()?;
@@ -288,43 +344,37 @@ fn run() -> Result<Value, ApiError> {
             let registry = load_registry()?;
             core_hooks::invoke(&registry, point, payload)
         }
-        "providers.health" => {
+        "zygisk.status" => {
+            require_root()?;
+            Ok(chiribana_core::zygisk::status(&api_dir()))
+        }
+        "zygisk.list" | "zygisk.plan" => {
             require_root()?;
             let registry = load_registry()?;
-            let filter = args.get(1).map(String::as_str);
-            let mut capabilities = BTreeSet::new();
-            for module in registry.modules() {
-                for capability in module.manifest.provides.keys() {
-                    if filter.map(|value| value == capability).unwrap_or(true) {
-                        capabilities.insert(capability.clone());
-                    }
-                }
-            }
-            let mut providers = Vec::new();
-            for capability in capabilities {
-                for candidate in registry.candidates(&capability) {
-                    providers.push(json!({
-                        "module": candidate.module,
-                        "capability": candidate.capability,
-                        "available": candidate.available,
-                        "transport": candidate.transport,
-                        "entry": candidate.entry,
-                        "classpath": candidate.classpath,
-                        "class": candidate.class,
-                        "binderService": candidate.binder_service,
-                        "priority": candidate.priority,
-                        "version": candidate.version,
-                        "methods": candidate.methods,
-                    }));
-                }
-            }
-            Ok(json!({"providers": providers, "count": providers.len()}))
+            Ok(if method == "zygisk.list" {
+                chiribana_core::zygisk::list(&registry)
+            } else {
+                chiribana_core::zygisk::plan(&registry, args.get(1).map(String::as_str))
+            })
+        }
+        "providers.query" => {
+            require_root()?;
+            let input = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "JSON query array required"))?;
+            chiribana_core::provider::query(&load_registry()?, input)
         }
         "provider.call" => {
             require_root()?;
-            let module = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let capability = args.get(2).ok_or_else(|| ApiError::new("invalid_arguments", "capability is required"))?;
-            let method = args.get(3).ok_or_else(|| ApiError::new("invalid_arguments", "method is required"))?;
+            let module = args
+                .get(1)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
+            let capability = args
+                .get(2)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "capability is required"))?;
+            let method = args
+                .get(3)
+                .ok_or_else(|| ApiError::new("invalid_arguments", "method is required"))?;
             let registry = load_registry()?;
             call_module_capability(&registry, module, capability, method, &args[4..])
         }
@@ -335,7 +385,13 @@ fn run() -> Result<Value, ApiError> {
                 .ok_or_else(|| ApiError::new("invalid_arguments", "capability is required"))?;
             let registry = load_registry()?;
             let providers = registry.candidates(capability);
-            let selected = match registry.select_provider(capability) {
+            let selected = match chiribana_core::governance::route(
+                &registry,
+                caller_id().as_deref(),
+                capability,
+                args.get(2).map(String::as_str),
+                None,
+            ) {
                 Ok(Some(selection)) => Some(json!({
                     "module": selection.provider.module,
                     "methods": selection.provider.methods,
@@ -365,18 +421,16 @@ fn run() -> Result<Value, ApiError> {
             let action = args
                 .get(2)
                 .ok_or_else(|| ApiError::new("invalid_arguments", "method is required"))?;
-            let caller = env::var("CHIRIBANA_CALLER").ok().filter(|value| !value.is_empty());
+            let caller = caller_id();
             let registry = load_registry()?;
             call_capability(&registry, capability, action, &args[3..], caller.as_deref())
         }
         "debug.group" => {
-            let registry = load_registry()?;
-            let id = args.get(1).ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;
-            let definition = registry
-                .groups
-                .iter()
-                .find(|group| group.id == *id)
-                .ok_or_else(|| ApiError::new("group_not_found", format!("group not found: {id}")))?;
+            let id = argument(&args, 1)?;
+            let definitions = chiribana_core::groups::builtin_groups()?;
+            let definition = definitions.iter().find(|group| group.id == id).ok_or_else(|| {
+                ApiError::new("group_not_found", format!("group not found: {id}"))
+            })?;
             Ok(group_json(definition))
         }
         _ => Err(ApiError::new("method_not_found", format!("unknown method: {method}"))),
@@ -384,7 +438,18 @@ fn run() -> Result<Value, ApiError> {
 }
 
 fn main() {
-    match run() {
+    let args: Vec<_> = env::args().skip(1).collect();
+    let method = args.first().cloned().unwrap_or_default();
+    let start = std::time::Instant::now();
+    let result = run(args);
+    if system::is_root()
+        && !method.starts_with("metrics.")
+        && !matches!(method.as_str(), "dashboard.runtime" | "tasks.worker")
+        && !matches!(&result,Err(e) if e.code=="method_not_found")
+    {
+        metrics::record(&format!("cli:{method}"), start, &result);
+    }
+    match result {
         Ok(data) => write_data(&data),
         Err(error) => write_error(&error),
     }

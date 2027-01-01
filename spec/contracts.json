@@ -1,0 +1,65 @@
+{
+  "status.get.v1": {
+    "args": [],
+    "result": "object"
+  },
+  "metrics.get.v1": {
+    "args": [],
+    "result": "object",
+    "required": {
+      "stats": "object"
+    }
+  },
+  "settings.values.v1": {
+    "args": [],
+    "result": "object"
+  },
+  "settings.applied.v1": {
+    "args": [],
+    "result": "object"
+  },
+  "runtime.status.v1": {
+    "args": [],
+    "result": "object"
+  },
+  "update.check.v1": {
+    "args": [],
+    "result": "object",
+    "required": {
+      "version": "string"
+    }
+  },
+  "update.preflight.v1": {
+    "args": [],
+    "result": "object",
+    "required": {
+      "supported": "boolean"
+    }
+  },
+  "logs.read.text.v1": {
+    "args": [],
+    "resultOnly": true,
+    "result": "object",
+    "required": {
+      "value": "string",
+      "size": "integer",
+      "lines": "integer",
+      "truncated": "boolean"
+    }
+  },
+  "backup.export.object.v1": {
+    "args": [],
+    "resultOnly": true,
+    "result": "object"
+  },
+  "backup.export.envelope.v1": {
+    "args": [],
+    "resultOnly": true,
+    "result": "object",
+    "required": {
+      "format": "integer",
+      "module": "string",
+      "payload": "object"
+    }
+  }
+}

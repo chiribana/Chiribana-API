@@ -1065,6 +1065,69 @@
     .about-actions { margin-top: 14px; }
     .about-actions .tinted-button { width: 100%; }
 
+    .center-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 12px 12px;
+    }
+
+    .center-actions .tinted-button { font-size: .9375rem; padding: 0 14px; }
+    .history-box { padding: 12px 16px; }
+    .module-tools { padding: 14px; display: grid; gap: 12px; min-width: 0; }
+    .module-tools .center-actions { padding: 0; }
+    .module-tools textarea { box-sizing: border-box; width: 100%; min-height: 9rem;
+      resize: vertical; font: .875rem/1.45 monospace; color: var(--label);
+      border: 1px solid var(--separator); border-radius: 12px; background: var(--fill-2); padding: 12px; }
+    .module-tools .footnote { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+    .module-tools label { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+    #centers-status, .history-box { overflow-wrap: anywhere; }
+    #centers .info-label { overflow-wrap: anywhere; }
+    .audit { margin-top: 16px; }
+    .audit-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; margin-top: 12px; }
+    .audit-body > *, .audit-tools > * { min-width: 0; }
+    .audit-body .footnote { margin: 0; }
+    .audit-block { background: var(--bg-cell); border-radius: 16px; padding: 14px; }
+    .audit-block h3, .audit-block summary { margin: 0; font-size: 1rem; font-weight: 600; }
+    .audit-block summary { cursor: pointer; padding: 4px 0; }
+    .audit-block .group { margin-top: 10px; }
+    .audit-actions, .audit-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .audit-actions button { padding: 0 14px; font-size: .92rem; }
+    .audit-tools input, .audit-tools select {
+      flex: 1 1 96px; padding: 0 10px; border: 0; border-radius: 10px;
+      background: var(--fill-2); color: var(--label); font: inherit; min-height: 44px;
+    }
+    .audit-tools input { flex-basis: 100%; }
+    .audit-tools option { background: var(--bg-cell); color: var(--label); }
+    .audit-method { padding: 12px 0; overflow-wrap: anywhere; line-height: 1.45; }
+    .audit-method + .audit-method { border-top: .5px solid var(--separator); }
+    .audit-method strong { display: block; font-size: .98rem; }
+    .audit-method code { display: block; margin-top: 5px; font: .85rem/1.5 monospace; }
+    .command-panel details .footnote, .command-entry .footnote { margin-top: 8px; }
+    .response-guide { margin-top: 6px; }
+    .response-guide summary { color: var(--label); font-size: .88rem; }
+    .response-guide strong { margin-top: 8px; }
+    .error-definition { display: block; font-size: .85rem; margin-top: 8px; overflow-wrap: anywhere; }
+    .command-entry strong { color: var(--accent); margin-bottom: 3px; }
+    .command-entry .command-args { background: var(--fill-2); padding: 8px; border-radius: 8px; margin: 8px 0; }
+    .command-entry { font-size: .94rem; }
+    .audit-changes { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+    .audit-changes:not(:empty) { margin-top: 12px; }
+    .audit-body .info-label { flex-shrink: 0; max-width: 46%; }
+    .audit-body details .info-row { align-items: flex-start; flex-direction: column; padding: 10px 0; gap: 4px; }
+    .audit-body details .info-label { max-width: 100%; }
+    .audit-body details .info-value { text-align: left; }
+    .audit-body details summary { min-height: 36px; display: list-item; padding: 8px 0; }
+    .audit-body details .info-row + .info-row::before { left: 0; }
+    .audit-changes .audit-method { padding: 8px 12px; border: none; border-left: 3px solid var(--accent); background: var(--fill-2); border-radius: 6px; }
+    .audit-changes .breaking { border-color: var(--red); }
+    .audit-changes .review { border-color: var(--orange); }
+    .audit-changes .compatible { border-color: var(--green); }
+    .audit-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+    .audit-totals div { background: var(--fill-2); border-radius: 10px; padding: 10px 4px; text-align: center; font-size: .81rem; }
+    .audit-totals strong { display: block; font-size: 1.32rem; font-variant-numeric: tabular-nums; }
+    #centers .group + .group { margin-top: 10px; }
+
     .info-row {
       position: relative;
       display: flex;
@@ -1733,6 +1796,7 @@
             </div>
           </header>
 
+          <button class="tinted-button" id="check-updates-button" type="button">检查更新</button>
           <p class="update-status" id="update-status" role="status" hidden></p>
 
           <div class="state-message" id="modules-loading" role="status">
@@ -1783,28 +1847,14 @@
               <p class="subtitle">按模块分组的配置与功能入口。</p>
             </div>
           </header>
-          <h2 class="group-title">宿主模块</h2>
-          <div class="group">
-            <div class="menu-host-item">
-              <button class="menu-host-row" type="button" data-menu-host="chiribana:group.hide">
-                <span class="menu-host-main">
-                  <span class="menu-host-name">示例模块</span>
-                  <span class="menu-host-meta">隐藏组 · 应用隐藏与存储路径</span>
-                </span>
-                <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
-              </button>
-            </div>
-            <div class="menu-host-item">
-              <button class="menu-host-row" type="button" data-menu-host="chiribana:group.tee">
-                <span class="menu-host-main">
-                  <span class="menu-host-name">示例模块</span>
-                  <span class="menu-host-meta">TEE 组 · Keybox 与 Keystore</span>
-                </span>
-                <svg class="icon menu-host-chevron" aria-hidden="true"><use href="#icon-chevron"></use></svg>
-              </button>
-            </div>
-          </div>
-          <p class="footnote">同一组的其他模块通过 API 将菜单注入宿主，不再重复提供配置入口。</p>
+          <h2 class="group-title">模块分组</h2>
+          <div class="group" id="menu-hosts"></div>
+          <h2 class="group-title">服务、任务与事件</h2>
+          <button type="button" class="tinted-button" id="centers-refresh">读取运行状态</button>
+          <p id="centers-status" class="footnote" role="status">按需读取。健康检查需单独执行。</p>
+          <div id="centers"></div>
+          <h2 class="group-title">Zygisk</h2>
+          <div id="zygisk-summary" role="status"></div>
         </section>
 
         <section class="panel" id="panel-menu-detail" aria-labelledby="menu-detail-title" hidden>
@@ -1929,7 +1979,6 @@
       'use strict';
 
       const HUB = '/data/adb/modules/chiribana_api/bin/chiribana-api';
-      const UPDATE_MIRROR_KEY = 'chiribana.updateMirror';
       const panelNames = ['modules', 'menus', 'settings'];
       const tabs = Array.from(document.querySelectorAll('[data-tab]'));
       const panels = panelNames.map(name => document.getElementById('panel-' + name));
@@ -1941,7 +1990,6 @@
       const moduleGroups = document.getElementById('module-groups');
       const refreshButton = document.getElementById('refresh-button');
       const retryButton = document.getElementById('retry-button');
-      const updateLinkButton = document.getElementById('update-link-button');
       const aboutVersion = document.getElementById('about-version');
       const aboutRuntime = document.getElementById('about-runtime');
       const aboutInstalled = document.getElementById('about-installed');
@@ -1955,9 +2003,9 @@
       const detailLoaded = document.getElementById('detail-loaded');
       const detailBack = document.getElementById('detail-back');
       const detailContent = document.getElementById('detail-content');
+      const updateLinkButton = document.getElementById('update-link-button');
       const checkUpdatesButton = document.getElementById('check-updates-button');
       const updateStatus = document.getElementById('update-status');
-      const mirrorSwitch = document.getElementById('mirror-switch');
       const updateBackdrop = document.getElementById('update-backdrop');
       const updateSheet = document.getElementById('update-sheet');
       const updateSheetModule = document.getElementById('update-sheet-module');
@@ -1977,21 +2025,794 @@
       const menuOverflowWrap = document.getElementById('menu-overflow-wrap');
       const menuOverflowButton = document.getElementById('menu-overflow');
       const menuOverflowPanel = document.getElementById('menu-overflow-panel');
-      const menuHostButtons = Array.from(document.querySelectorAll('[data-menu-host]'));
-      const MENU_HOSTS = {
-        'chiribana:group.hide': {
-          name: '示例模块',
-          subtitle: '隐藏组',
-          description: '这里将聚合 示例模块、示例模块 和 示例模块 的隐藏应用与存储菜单。',
-          sources: [],
-        },
-        'chiribana:group.tee': {
-          name: '示例模块',
-          subtitle: 'TEE 组',
-          description: '这里将聚合 示例模块 和 示例模块 的 keybox、keystore 与 remote provisioning 菜单。',
-          sources: [],
-        },
-      };
+      const MENU_HOSTS = Object.create(null);
+
+      function renderGroups(data) {
+        const container = document.getElementById('menu-hosts');
+        container.replaceChildren();
+        for (const id of Object.keys(MENU_HOSTS)) delete MENU_HOSTS[id];
+        for (const group of data.groups) {
+          const subtitle = group.members.length + ' 个模块 · ' + group.description;
+          MENU_HOSTS[group.id] = {name: group.title, subtitle, description: group.description, sources: group.members};
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'menu-host-row';
+          const summary = document.createElement('span');
+          summary.className = 'menu-host-main';
+          summary.append(textElement('span', 'menu-host-name', group.title),
+            textElement('span', 'menu-host-meta', subtitle));
+          row.appendChild(summary);
+          row.addEventListener('click', () => openMenuHost(group.id));
+          const wrapper = document.createElement('div');
+          wrapper.className = 'menu-host-item';
+          wrapper.appendChild(row);
+          container.appendChild(wrapper);
+        }
+      }
+
+      const centers = document.getElementById('centers');
+      const centerStatus = document.getElementById('centers-status');
+      const centerRefresh = document.getElementById('centers-refresh');
+      const lifecycle = new Map([['start','启动'], ['stop','停止'], ['reload','重载'], ['restart','重启']]);
+      const phases = new Map([['queued','排队中'], ['running','运行中'], ['cancelling','取消中'],
+        ['cancelled','已取消'], ['succeeded','已完成'], ['failed','失败'], ['timed_out','超时'], ['interrupted','中断']]);
+
+      function actionButton(label, prompt, run, output) {
+        const button = textElement('button', 'tinted-button', label);
+        button.type = 'button';
+        button.addEventListener('click', async () => {
+          if (button.disabled || (prompt && !window.confirm(prompt))) return;
+          button.disabled = true;
+          output.textContent = '正在执行…';
+          try {
+            await run();
+          } catch (error) {
+            output.textContent = '操作失败：' + error.message;
+          } finally {
+            button.disabled = false;
+          }
+        });
+        return button;
+      }
+
+      function centerAction(label, prompt, command) {
+        return actionButton(label, prompt, async () => {
+          const result = await callApi(command);
+          const message = command.startsWith('scheduler.create ') ? '计划 #' + result.id + ' 已保存。请手动检查到期计划。' :
+            result && result.id ? '任务 #' + result.id + ' 已提交' : '操作完成';
+          await loadCenters(message);
+        }, centerStatus);
+      }
+
+      function centerCard(label, value, buttons) {
+        const card = createInfoGroup([[label, value]]);
+        if (buttons.length) {
+          const actions = document.createElement('div');
+          actions.className = 'center-actions';
+          actions.append(...buttons);
+          card.appendChild(actions);
+        }
+        centers.appendChild(card);
+      }
+
+      const baselineKey = 'chiribana.governance.baseline.v1';
+      const changeLabels = new Map([
+        ['invalid_module','模块清单无效或已停用'], ['provider_removed','提供方移除'], ['provider_added','新增提供方'],
+        ['method_removed','方法移除'], ['method_added','新增方法'], ['required_argument_added','必填参数增加'],
+        ['argument_limit_reduced','可传参数数量减少'], ['argument_type_narrowed','参数类型收紧'],
+        ['arguments_restricted','开始限制历史参数'], ['result_guarantee_lost','返回值不再保证旧结构'],
+        ['contract_added','首次声明契约'], ['contract_removed','移除契约'], ['deprecated','标记废弃'],
+        ['version_changed','版本变化'], ['version_declared','补充版本'], ['version_lost','失去有效版本'],
+        ['version_rollback','版本回退'], ['input_validation_removed','取消参数校验'],
+        ['wildcard_restricted','通配方法收紧'], ['wildcard_introduced','改为通配方法'], ['signature_changed','兼容的签名调整'],
+      ]);
+
+      function renderChanges(target, result) {
+        const totals = textElement('div','audit-totals','');
+        const levels = [['breaking','破坏性'],['review','待复核'],['compatible','兼容']];
+        for (const [level,label] of levels) {
+          const box = document.createElement('div');
+          box.append(textElement('strong','',String(result[level])),textElement('span','',label));
+          totals.appendChild(box);
+        }
+        target.replaceChildren(totals);
+        if (!result.changes.length) target.appendChild(textElement('p','footnote','未发现接口声明变化。'));
+        if (result.unknownBaselineVersions) target.appendChild(textElement('p','footnote',
+          result.unknownBaselineVersions + ' 个提供方缺少历史版本记录。'));
+        for (const [level,label] of levels) {
+          for (const item of result.changes.filter(x => x.severity === level)) {
+            const row = textElement('div','audit-method ' + level,'');
+            const name = [item.module,item.capability,item.method].filter(Boolean).join(' · ');
+            const note = level === 'breaking' && item.majorIncreased === false ? ' · 未提升主版本' : '';
+            row.append(textElement('strong','',label + ' · ' + (changeLabels.get(item.code) || item.code)),
+              textElement('div','footnote',name));
+            if (item.beforeVersion || item.afterVersion) {
+              row.appendChild(textElement('div','footnote',(item.beforeVersion || '未知') + ' → ' + (item.afterVersion || '未知') + note));
+            }
+            target.appendChild(row);
+          }
+        }
+      }
+
+      function baselinePanel(report) {
+        const box = textElement('section','audit-block','');
+        const message = textElement('p','footnote','');
+        message.setAttribute('role','status');
+        const results = textElement('div','audit-changes','');
+        const actions = textElement('div','audit-actions','');
+        box.append(textElement('h3','','接口版本对比'),actions,message,results);
+        const {declaredMethods,covered,contracts} = report.contracts;
+        const modules = report.permissions.modules.map(({module,valid,providers}) => ({
+          module,valid,providers:Object.fromEntries(Object.entries(providers || {}).map(
+            ([name,{methods,version}])=>[name,{methods,version}]))
+        }));
+        // Keep only declarations. Never retain samples, permissions or provider results.
+        const snapshot = {permissions:{modules},contracts:{declaredMethods,covered,contracts}};
+        const save = actionButton('保存当前基线','将当前接口声明保存到此 WebUI，替换已有基线？',async () => {
+          const raw = JSON.stringify(snapshot);
+          if (new TextEncoder().encode(raw).length > 65536) throw new Error('基线超过 64 KiB，无法保存。');
+          window.localStorage.setItem(baselineKey,JSON.stringify({time:Date.now(),snapshot}));
+          results.replaceChildren();
+          clear.hidden = false;
+          message.textContent = '基线已保存。下次检查时自动对比。';
+        },message);
+        const clear = actionButton('清除基线','清除此 WebUI 中的接口基线？',async () => {
+          window.localStorage.removeItem(baselineKey);
+          clear.hidden = true;
+          results.replaceChildren();
+          message.textContent = '基线已清除。';
+        },message);
+        actions.append(save,clear);
+        async function compare() {
+          let saved;
+          try { saved = window.localStorage.getItem(baselineKey); }
+          catch { actions.hidden = true; message.textContent = '当前环境无法使用本地存储。'; return; }
+          clear.hidden = !saved;
+          if (!saved) {
+            message.textContent = '保存一份接口声明，下次检查时自动对比。只保存在当前 WebUI。';
+            return;
+          }
+          save.disabled = clear.disabled = true;
+          try {
+            const {snapshot,time} = JSON.parse(saved);
+            const raw = JSON.stringify(snapshot);
+            if (!raw || new TextEncoder().encode(raw).length > 65536) throw new Error('无效基线');
+            message.textContent = '正在对比接口声明…';
+            const result = await callApi('contracts.diff ' + shellQuote(raw));
+            message.textContent = '对比基线 · ' + new Date(time).toLocaleString();
+            renderChanges(results,result);
+          } catch (error) {
+            message.textContent = error.code === 'method_not_found' ? '当前 CLI 不支持版本对比。' :
+              '无法完成对比，已保留原基线。' + error.message;
+          } finally { save.disabled = clear.disabled = false; }
+        }
+        return {box,compare};
+      }
+
+      function picker(label,options) {
+        const field = document.createElement('select');
+        field.setAttribute('aria-label',label);
+        for (const [value,name] of options) {
+          const option = textElement('option','',name);
+          option.value = value;
+          field.appendChild(option);
+        }
+        field.value = '';
+        return field;
+      }
+
+      function searchableCatalog({title, placeholder, filters, entries, matches, render, noun, unit, pageSize = 12}) {
+        const section = textElement('section','audit-block','');
+        const tools = textElement('div','audit-tools','');
+        const input = document.createElement('input');
+        input.type = 'search';
+        input.placeholder = placeholder;
+        input.setAttribute('aria-label',placeholder);
+        tools.append(input,...filters);
+        const count = textElement('p','footnote','');
+        count.setAttribute('aria-live','polite');
+        const list = document.createElement('div');
+        const more = textElement('button','tinted-button','显示更多' + noun);
+        more.type = 'button';
+        section.append(textElement('h3','',title),tools,count,list,more);
+        let limit = pageSize;
+        function draw() {
+          const query = (input.value || '').trim().toLowerCase();
+          const found = entries.filter(row => matches(row,query));
+          list.replaceChildren();
+          count.textContent = found.length ? '显示 ' + Math.min(limit,found.length) + ' / ' + found.length + ' ' + unit + noun : '没有符合条件的' + noun;
+          for (const row of found.slice(0,limit)) list.appendChild(render(row));
+          more.hidden = limit >= found.length;
+        }
+        const reset = () => { limit = pageSize; draw(); };
+        input.addEventListener('input',reset);
+        for (const filter of filters) filter.addEventListener('change',reset);
+        more.addEventListener('click',()=>{ limit += pageSize; draw(); });
+        draw();
+        return section;
+      }
+
+      function contractCatalog({permissions,contracts}) {
+        const items = new Map();
+        const key = x => JSON.stringify([x.module,x.capability,x.method]);
+        for (const m of permissions.modules.filter(m=>m.valid)) {
+          for (const [capability,p] of Object.entries(m.providers || {})) {
+            for (const method of p.methods) {
+              const row = {module:m.module,capability,method,version:p.version};
+              items.set(key(row),row);
+            }
+          }
+        }
+        for (const row of contracts.contracts) items.set(key(row),row);
+        const entries = Array.from(items.values()).sort((a,b)=>key(a).localeCompare(key(b)));
+        const modules = Array.from(new Set(entries.map(row=>row.module))).sort();
+        const module = picker('选择模块',[['','全部模块'],...modules.map(id=>[id,id])]);
+        const mode = picker('校验范围',[['','全部方法'],['full','完整契约'],['result','仅返回值'],['none','无契约'],['deprecated','已废弃']]);
+        const shapeName = shape => typeof shape === 'string' ? shape : JSON.stringify(shape);
+        function matches(row,q) {
+          const spec = row.contract;
+          const scope = !spec ? 'none' : spec.resultOnly ? 'result' : 'full';
+          return (!module.value || row.module === module.value) &&
+            (!mode.value || (mode.value === 'deprecated' ? spec?.deprecated : mode.value === scope)) &&
+            (row.module + ' ' + row.capability + '.' + row.method).toLowerCase().includes(q);
+        }
+        function render(row) {
+          const spec = row.contract;
+          const item = textElement('div','audit-method','');
+          const state = !spec ? '无契约' : spec.resultOnly ? '仅返回值' : '完整契约';
+          item.append(textElement('strong','',row.capability + '.' + row.method),
+            textElement('div','footnote',row.module + ' · ' + (row.version || '版本未知') + ' · ' + state +
+              (spec?.deprecated ? ' · 已废弃' : '')));
+          if (spec) {
+            const params = spec.args.map(shapeName);
+            for (const shape of spec.optionalArgs || []) params.push(shapeName(shape) + '?');
+            if (spec.rest) params.push('...' + shapeName(spec.rest));
+            const signature = spec.resultOnly ? '仅校验返回值' : '(' + params.join(', ') + ')';
+            const output = Object.keys(spec.required || {}).length ? shapeName(spec.required) : spec.result;
+            item.appendChild(textElement('code','',signature + ' → ' + output));
+          }
+          return item;
+        }
+        return searchableCatalog({title:'方法目录',placeholder:'搜索模块、能力或方法',
+          filters:[module,mode],entries,matches,render,noun:'方法',unit:'个'});
+      }
+
+      // BEGIN GENERATED COMMANDS
+      const returnsByName = new Map([
+        ["permissions.audit", "PermissionAudit"],
+        ["permissions.check", "PermissionDecision"],
+        ["versions.resolve", "PermissionDecision"],
+        ["dependencies.graph", "DependencyGraph"],
+        ["contracts.list", "ContractList"],
+        ["contracts.diff", "ContractDiff"],
+        ["contracts.check", "ContractCheck"],
+        ["governance.report", "GovernanceReport"],
+        ["commands.list", "CommandCatalog"],
+        ["storage.info", "StorageInfo"],
+        ["storage.get", "StorageValue"],
+        ["storage.put", "StorageChange"],
+        ["storage.remove", "StorageChange"],
+        ["logs.append", "LogReceipt"],
+        ["logs.query", "LogPage"],
+        ["logs.export", "LogExport"],
+        ["logs.search", "LogSearch"],
+        ["logs.tail", "LogTail"],
+        ["backup.create", "BackupArchive"],
+        ["backup.verify", "BackupCheck"],
+        ["backup.preview", "BackupPreview"],
+        ["backup.apply", "ConfigChange"],
+        ["dashboard.snapshot", "DashboardSnapshot"],
+        ["dashboard.runtime", "DashboardRuntime"],
+        ["diagnostics.summary", "Diagnostics"],
+        ["services.plan", "ServicePlan"],
+        ["metrics.summary", "MetricsReport"],
+        ["metrics.trend", "MetricsReport"],
+        ["metrics.enable", "MetricsState"],
+        ["metrics.disable", "MetricsState"],
+        ["metrics.clear", "MetricsState"],
+        ["scheduler.create", "Schedule"],
+        ["scheduler.list", "ScheduleList"],
+        ["scheduler.pause", "ScheduleAction"],
+        ["scheduler.resume", "ScheduleAction"],
+        ["scheduler.remove", "ScheduleAction"],
+        ["scheduler.tick", "ScheduleTick"],
+        ["scheduler.run", "ScheduleTick"],
+        ["config.snapshot", "ConfigSnapshot"],
+        ["config.commit", "ConfigChange"],
+        ["config.validate", "ConfigCheck"],
+        ["config.transaction", "ConfigChange"],
+        ["config.migrate", "ConfigMigration"],
+        ["config.history", "ConfigHistory"],
+        ["config.rollback", "ConfigRollback"],
+        ["tasks.start", "TaskInfo"],
+        ["tasks.list", "TaskList"],
+        ["tasks.get", "TaskInfo"],
+        ["tasks.cancel", "TaskInfo"],
+        ["events.queue", "EventQueue"],
+        ["events.summary", "EventSummary"],
+        ["events.subscriptions", "Subscriptions"],
+        ["events.dead", "EventQueue"],
+        ["events.ack", "EventRecord"],
+        ["events.retry", "EventRecord"],
+        ["events.retryDead", "EventRecord"],
+        ["modules.list", "ModuleList"],
+        ["modules.get", "ModuleInfo"],
+        ["groups.list", "GroupList"],
+        ["groups.get", "GroupInfo"],
+        ["services.list", "ServiceList"],
+        ["services.get", "ServiceInfo"],
+        ["providers.health", "ProviderHealth"],
+        ["events.page", "EventPage"],
+        ["tasks.page", "TaskPage"]
+      ]);
+      const modelsByName = new Map([
+        ["CommandArgument", {"name": "string", "type": "string", "optional": "bool?", "default": "json?", "kotlin": "string?", "nonempty": "bool?"}],
+        ["CommandInfo", {"command": "string", "args": "CommandArgument[]", "rust": "string", "kotlin": "string", "description": "string", "timeout": "uint?", "aliases": "string[]?", "legacyExtra": "bool?"}],
+        ["CommandCatalog", {"scope": "string", "requiresRoot": "bool", "count": "uint", "commands": "CommandInfo[]"}],
+        ["Issue", {"code": "string", "module": "string?", "capability": "string?", "requiredBy": "string?", "component": "string?", "path": "string[]?", "count": "uint?"}],
+        ["PermissionModule", {"module": "string", "valid": "bool", "strict": "bool", "imports": "object?", "providers": "object", "legacyCapabilities": "string[]", "optional": "string[]"}],
+        ["PermissionAudit", {"modules": "PermissionModule[]", "warnings": "Issue[]", "scope": "string", "authenticated": "bool"}],
+        ["PermissionDecision", {"allowed": "bool", "code": "string?", "provider": "string?", "version": "string?", "normalized": "string?", "deprecated": "bool?"}],
+        ["DependencyEdge", {"module": "string", "capability": "string", "optional": "bool", "requirement": "json?", "candidates": "string[]", "satisfiedBy": "string?", "issue": "string?"}],
+        ["BlockedModule", {"module": "string", "errors": "string[]"}],
+        ["DependencyGraph", {"valid": "bool", "order": "string[]", "blocked": "BlockedModule[]", "cycles": "string[][]", "edges": "DependencyEdge[]"}],
+        ["ContractEntry", {"module": "string", "capability": "string", "method": "string", "version": "string?", "contract": "object"}],
+        ["ContractCoverage", {"module": "string", "declaredMethods": "uint", "covered": "uint", "unversionedProviders": "uint"}],
+        ["ContractList", {"declaredMethods": "uint", "covered": "uint", "resultOnly": "uint?", "contracts": "ContractEntry[]", "modules": "ContractCoverage[]?"}],
+        ["ContractChange", {"module": "string", "capability": "string?", "method": "string?", "severity": "string", "code": "string", "beforeVersion": "string?", "afterVersion": "string?", "majorIncreased": "bool?"}],
+        ["ContractDiff", {"breaking": "uint", "review": "uint", "compatible": "uint", "withoutMajorIncrease": "uint", "unknownBaselineVersions": "uint", "changes": "ContractChange[]"}],
+        ["ContractCheck", {"valid": "bool", "checkedArguments": "bool", "checkedResult": "bool", "deprecated": "bool"}],
+        ["GovernanceReport", {"permissions": "PermissionAudit", "dependencies": "DependencyGraph", "contracts": "ContractList"}],
+        ["StorageInfo", {"module": "string", "revision": "uint", "usedBytes": "uint", "quotaBytes": "uint", "maxKeys": "uint", "maxValueBytes": "uint", "keys": "string[]"}],
+        ["StorageValue", {"module": "string", "revision": "uint", "key": "string", "value": "json"}],
+        ["StorageChange", {"module": "string", "revision": "uint", "changed": "bool", "usedBytes": "uint"}],
+        ["LogReceipt", {"seq": "uint", "rotated": "uint"}],
+        ["LogRecord", {"seq": "uint", "timeMs": "uint", "level": "string", "message": "string", "fields": "object", "module": "string?"}],
+        ["LogPage", {"module": "string", "oldest": "uint?", "cursor": "uint", "more": "bool", "gap": "bool", "entries": "LogRecord[]"}],
+        ["LogExport", {"module": "string", "oldest": "uint?", "cursor": "uint", "more": "bool", "gap": "bool", "jsonl": "string"}],
+        ["LogSearch", {"entries": "LogRecord[]", "cursors": "object", "gaps": "string[]", "more": "bool"}],
+        ["LogTail", {"module": "string", "lines": "string[]", "truncated": "bool"}],
+        ["BackupArchive", {"sha256": "string", "body": "string"}],
+        ["BackupCheck", {"module": "string", "schemaVersion": "uint", "createdMs": "uint", "keys": "string[]", "valid": "bool"}],
+        ["FieldChange", {"key": "string", "before": "json", "after": "json"}],
+        ["BackupPreview", {"snapshot": "ConfigSnapshot", "changes": "FieldChange[]"}],
+        ["ConfigSnapshot", {"module": "string", "schemaVersion": "uint", "revision": "uint", "values": "object", "restoreDigest": "string?"}],
+        ["ConfigChange", {"revision": "uint", "changed": "bool", "commit": "string?"}],
+        ["ConfigCheck", {"valid": "bool", "schemaVersion": "uint"}],
+        ["ConfigMigration", {"schemaVersion": "uint", "values": "object"}],
+        ["ConfigRevision", {"revision": "uint", "stage": "string", "schemaVersion": "uint", "keys": "string[]"}],
+        ["ConfigHistory", {"revision": "uint", "history": "ConfigRevision[]"}],
+        ["ConfigRollback", {"revision": "uint", "reverted": "uint"}],
+        ["TaskJob", {"kind": "string", "module": "string?", "capability": "string?", "method": "string?", "event": "string?"}],
+        ["TaskInfo", {"id": "uint", "job": "TaskJob", "state": "string", "progress": "uint", "createdMs": "uint", "updatedMs": "uint", "result": "json?", "error": "string?"}],
+        ["TaskList", {"tasks": "TaskInfo[]"}],
+        ["TaskPage", {"tasks": "TaskInfo[]", "cursor": "uint", "more": "bool", "gap": "bool"}],
+        ["TaskCounts", {"total": "uint", "active": "uint", "failed": "uint"}],
+        ["EventCounts", {"pending": "uint", "delivered": "uint", "confirmed": "uint", "dead": "uint"}],
+        ["EventRef", {"seq": "uint", "event": "string", "attempts": "uint?"}],
+        ["EventSummary", {"counts": "EventCounts", "dead": "EventRef[]", "delivered": "EventRef[]"}],
+        ["EventRecord", {"seq": "uint", "event": "string", "source": "string", "payload": "json", "delivered": "bool", "deliveries": "json[]", "idempotency_key": "string?", "attempts": "uint", "confirmed": "bool", "deadLetter": "bool"}],
+        ["EventQueue", {"events": "EventRecord[]"}],
+        ["EventPage", {"events": "EventRecord[]", "cursor": "uint", "more": "bool", "gap": "bool"}],
+        ["Subscription", {"module": "string", "event": "string", "priority": "int", "filter": "object?"}],
+        ["Subscriptions", {"subscriptions": "Subscription[]"}],
+        ["MetricGroup", {"operation": "string", "minuteMs": "uint?", "calls": "uint", "failures": "uint", "timeouts": "uint", "successRate": "number", "meanUs": "uint", "p50Us": "uint", "p95Us": "uint", "p99Us": "uint"}],
+        ["MetricsReport", {"enabled": "bool", "capacity": "uint", "samples": "uint", "groups": "MetricGroup[]"}],
+        ["MetricsState", {"enabled": "bool"}],
+        ["ScheduleSpec", {"module": "string", "capability": "string", "method": "string", "delaySec": "uint", "everySec": "uint?", "afterTask": "uint?", "retries": "uint"}],
+        ["Schedule", {"id": "uint", "spec": "ScheduleSpec", "paused": "bool", "nextMs": "uint?", "taskId": "uint?", "waiting": "bool", "retriesUsed": "uint", "last": "string"}],
+        ["ScheduleList", {"plans": "Schedule[]"}],
+        ["ScheduleAction", {"schedule": "uint", "action": "string"}],
+        ["StartedTask", {"schedule": "uint", "task": "uint"}],
+        ["ScheduleTick", {"started": "StartedTask[]", "plans": "Schedule[]"}],
+        ["ServicePlan", {"valid": "bool", "target": "string?", "order": "string[]", "blocked": "string[]", "issues": "Issue[]"}],
+        ["ServiceInfo", {"module": "string", "name": "string", "valid": "bool", "probe": "object?", "actions": "string[]", "version": "string", "dependsOn": "string[]"}],
+        ["ServiceList", {"services": "ServiceInfo[]"}],
+        ["Diagnostics", {"modules": "uint", "providers": "uint", "servicePlan": "ServicePlan", "tasks": "TaskCounts?", "events": "EventCounts?", "conflictCount": "uint", "issues": "Issue[]"}],
+        ["SystemInfo", {"name": "string", "version": "string", "versionCode": "uint", "apiVersion": "uint", "root": "bool"}],
+        ["ModuleInfo", {"id": "string", "name": "string", "directory": "string", "author": "string", "description": "string", "enabled": "bool", "hasWebUi": "bool", "pendingUpdate": "bool", "apiVersion": "uint", "version": "string", "versionCode": "uint", "groups": "string[]", "requires": "string[]", "optionalRequires": "string[]", "conflicts": "string[]", "provides": "object", "valid": "bool", "errors": "string[]", "warnings": "string[]", "effectiveCapabilities": "string[]", "optionalCapabilities": "string[]"}],
+        ["GroupInfo", {"id": "string", "title": "string", "description": "string", "order": "int", "capabilities": "string[]", "members": "string[]"}],
+        ["ProviderInfo", {"module": "string", "capability": "string", "available": "bool", "moduleOnly": "bool", "queries": "string[]", "tasks": "string[]", "transport": "string", "entry": "string", "classpath": "string?", "class": "string?", "binderService": "string?", "priority": "int", "version": "string", "methods": "string[]"}],
+        ["ProviderHealth", {"providers": "ProviderInfo[]", "count": "uint"}],
+        ["ModuleList", {"modules": "object[]", "installedCount": "uint"}],
+        ["GroupList", {"groups": "object[]"}],
+        ["DashboardSnapshot", {"modules.list": "ModuleList", "groups.list": "GroupList", "system.info": "SystemInfo", "zygisk.status": "object", "zygisk.plan": "object"}],
+        ["DashboardRuntime", {"diagnostics.summary": "section\u003cDiagnostics>", "services.list": "section\u003cServiceList>", "tasks.list": "section\u003cTaskList>", "events.summary": "section\u003cEventSummary>", "metrics.summary": "section\u003cMetricsReport>", "scheduler.list": "section\u003cScheduleList>"}]
+      ]);
+      const errorsByName = new Map([
+        ["api_unavailable", "无法启动 API 进程"],
+        ["api_call_failed", "API 进程或输出读取失败"],
+        ["api_timeout", "等待 API 或输出超时"],
+        ["response_too_large", "响应超过客户端上限"],
+        ["invalid_api_response", "响应信封或返回字段无效"],
+        ["permission_denied", "没有调用权限"],
+        ["invalid_arguments", "参数错误"],
+        ["method_not_found", "命令不存在"],
+        ["module_not_found", "模块不存在"],
+        ["module_invalid", "模块声明无效"],
+        ["capability_denied", "调用超出声明范围"],
+        ["capability_unavailable", "能力不可用"],
+        ["version_mismatch", "版本要求不匹配"],
+        ["invalid_baseline", "基线无效"],
+        ["contract_arguments", "参数不符合契约"],
+        ["contract_result", "结果不符合契约"],
+        ["invalid_config", "配置无效"],
+        ["config_conflict", "修订号或快照冲突"],
+        ["config_busy", "配置正在使用"],
+        ["recovery_required", "配置需要恢复"],
+        ["transaction_reverted", "事务失败且已回滚"],
+        ["transaction_not_allowed", "字段不支持事务"],
+        ["backup_preview_changed", "恢复预览已失效"],
+        ["storage_key_missing", "键不存在"],
+        ["invalid_storage_key", "键名无效"],
+        ["storage_conflict", "存储修订号冲突"],
+        ["storage_quota", "存储超过限额"],
+        ["invalid_log_level", "日志等级无效"],
+        ["invalid_log", "日志格式无效"],
+        ["task_not_allowed", "任务未声明"],
+        ["task_not_found", "找不到任务"],
+        ["task_finished", "任务已结束"],
+        ["task_limit", "已达到任务上限"],
+        ["schedule_not_found", "计划不存在"],
+        ["schedule_limit", "已达到计划上限"],
+        ["schedule_not_allowed", "不支持该调度请求"],
+        ["scheduler_busy", "调度器忙"],
+        ["event_not_found", "找不到事件"],
+        ["event_not_dead", "事件已离开死信队列"],
+        ["event_confirmed", "事件已确认"],
+        ["event_not_delivered", "事件尚未投递"],
+        ["event_store_invalid", "事件存储无效"],
+        ["provider_timeout", "提供方响应超时"],
+        ["state_invalid", "状态文件无效"]
+      ]);
+      // END GENERATED COMMANDS
+
+      function responseGuide(model) {
+        const details = textElement('details','response-guide','');
+        details.appendChild(textElement('summary','','返回 · ' + model));
+        const visited = new Set();
+        function describe(name) {
+          if (!modelsByName.has(name) || visited.has(name)) return;
+          visited.add(name);
+          const fields = Object.entries(modelsByName.get(name));
+          details.appendChild(textElement('strong','',name));
+          for (const [key,type] of fields) {
+            details.appendChild(textElement('code','',key + ' · ' + type));
+          }
+          for (const [,type] of fields) {
+            describe(type.replace(/^section<|[>\[\]?]/g,''));
+          }
+        }
+        describe(model);
+        return details;
+      }
+
+      function commandCatalog(data) {
+        const rows = data?.commands;
+        const named = value => typeof value === 'string' && value.trim().length > 0;
+        if (data?.scope !== 'management' || data?.requiresRoot !== true || !Array.isArray(rows) ||
+            data.count !== rows.length || !rows.every(row =>
+              [row?.command,row?.description,row?.rust,row?.kotlin].every(named) &&
+              Array.isArray(row.args) && row.args.every(arg => named(arg?.name) && named(arg.type)) &&
+              (row.aliases === undefined || (Array.isArray(row.aliases) && row.aliases.every(named))))) {
+          throw new Error('管理命令目录格式异常');
+        }
+        const groupOf = row => row.command.split('.')[0];
+        const entries = rows.slice().sort((a,b)=>a.command.localeCompare(b.command));
+        const groups = Array.from(new Set(entries.map(groupOf)));
+        const group = picker('命令分组',[['','全部分组'],...groups.map(name=>[name,name])]);
+        function parameter(arg) {
+          const rest = arg.type === 'rest';
+          const hasDefault = arg.default !== undefined;
+          let label = arg.name + ':' + arg.type;
+          if (hasDefault) label += '=' + JSON.stringify(arg.default);
+          if (rest) label += '...';
+          if (arg.nonempty) label += ' 非空';
+          return rest || hasDefault || arg.optional ? '[' + label + ']' : label;
+        }
+        function matches(row,q) {
+          return (!group.value || groupOf(row) === group.value) &&
+            [row.command,row.description,row.rust,row.kotlin,returnsByName.get(row.command),...(row.aliases || []),
+              ...row.args.map(parameter),...row.args.map(a=>a.kotlin)].join(' ').toLowerCase().includes(q);
+        }
+        function render(row) {
+          const item = textElement('div','audit-method command-entry','');
+          item.append(textElement('strong','',row.command),textElement('div','',row.description));
+          const args = row.args.map(parameter);
+          item.append(textElement('code','command-args',args.length ? args.join(' ') : '无参数'),
+            textElement('code','','Rust · ' + row.rust),textElement('code','','Kotlin · ' + row.kotlin));
+          const notes = [];
+          if (row.aliases?.length) notes.push('别名 ' + row.aliases.join('、'));
+          for (const arg of row.args) {
+            if (arg.kotlin && arg.kotlin !== arg.name) notes.push('Kotlin 参数 ' + arg.name + ' → ' + arg.kotlin);
+          }
+          if (row.timeout) notes.push('Kotlin 超时 ' + row.timeout + ' 秒');
+          if (row.legacyExtra) notes.push('兼容旧调用，忽略末尾多余参数');
+          if (notes.length) item.appendChild(textElement('div','footnote',notes.join(' · ')));
+          const model = returnsByName.get(row.command);
+          if (model) item.appendChild(responseGuide(model));
+          return item;
+        }
+        return searchableCatalog({title:'公共管理命令',placeholder:'搜索命令、参数、SDK 方法或返回类型',
+          filters:[group],entries,matches,render,noun:'命令',unit:'条',pageSize:8});
+      }
+
+      function commandPanel() {
+        const panel = textElement('div','audit command-panel','');
+        const hint = '查看当前 CLI 已登记的管理命令。此处只浏览文档。';
+        const status = textElement('p','footnote',hint);
+        status.setAttribute('aria-live','polite');
+        const body = textElement('div','audit-body','');
+        const button = actionButton('浏览 API 文档','',async () => {
+          if (button.getAttribute('aria-expanded') === 'true') {
+            body.replaceChildren();
+            button.setAttribute('aria-expanded','false');
+            button.textContent = '浏览 API 文档';
+            status.textContent = hint;
+            return;
+          }
+          let data;
+          try {
+            data = await callApi('commands.list');
+          } catch (error) {
+            if (error.code !== 'method_not_found') throw error;
+            status.textContent = '当前 CLI 未提供命令目录。其他运行状态功能仍可使用。';
+            return;
+          }
+          const catalog = commandCatalog(data);
+          status.textContent = 'API v1 · 需要 root · 共 ' + data.count + ' 条已登记命令。此处只浏览文档。';
+          const guide = textElement('details','audit-block','');
+          guide.append(textElement('summary','','如何阅读参数'),
+            textElement('p','footnote','参数按 CLI 顺序排列。[ ] 表示可选，... 表示可重复，= 后是 CLI 与 Kotlin 的默认值。Rust 需显式传入默认值。'),
+            textElement('p','footnote','text 要求非空，raw 保留原文。object 接收 JSON 对象，value 接收任意 JSON 值，document 由组件解析。u32、u64 是无符号整数，size 是非负计数。'),
+            textElement('p','footnote','Kotlin 默认超时 65 秒。命令目录仅包含已登记部分，模块支持情况请查看接口与权限检查。'));
+          guide.appendChild(textElement('p','footnote','返回类型来自随附 SDK。? 表示可选或可为空，[] 表示数组，section 表示单项结果或错误。Rust 使用 typed 模块，Kotlin 使用 ChiribanaTyped。'));
+          const errors = textElement('details','audit-block','');
+          errors.appendChild(textElement('summary','','常见错误码 · ' + errorsByName.size));
+          for (const [code,message] of errorsByName) {
+            errors.appendChild(textElement('code','error-definition',code + ' · ' + message));
+          }
+          body.append(guide,errors,catalog);
+          button.textContent = '收起 API 文档';
+          button.setAttribute('aria-expanded','true');
+        },status);
+        button.setAttribute('aria-expanded','false');
+        panel.append(button,status,body);
+        centers.appendChild(panel);
+      }
+
+      function governancePanel() {
+        const panel = document.createElement('div');
+        panel.className = 'audit';
+        const status = textElement('p','footnote','仅检查清单、依赖与方法契约。不会启动服务或运行模块。');
+        const body = document.createElement('div');
+        body.className = 'audit-body';
+        const button = actionButton('检查接口与权限', '', async () => {
+          body.replaceChildren();
+          let report;
+          try {
+            report = await callApi('governance.report');
+          } catch (error) {
+            if (error.code !== 'method_not_found') throw error;
+            status.textContent = '当前 CLI 未提供接口检查。';
+            return;
+          }
+          const {permissions, dependencies, contracts} = report;
+          const rows = [
+            ['已声明契约', contracts.covered + ' / ' + contracts.declaredMethods + ' 个方法'],
+            ['明确限定调用范围', permissions.modules.filter(m => m.strict).length + ' / ' + permissions.modules.length + ' 个模块'],
+          ];
+          if (contracts.resultOnly) {
+            rows.push(['校验范围', '参数和返回值 ' + (contracts.covered - contracts.resultOnly) +
+              ' 项，仅返回值 ' + contracts.resultOnly + ' 项']);
+          }
+          body.appendChild(createInfoGroup(rows));
+          rows.length = 0;
+          rows.push(['依赖可用顺序', dependencies.order.join(' → ') || '无']);
+          for (const item of contracts.modules || []) {
+            rows.push([item.module + ' · 契约覆盖', item.covered + ' / ' + item.declaredMethods +
+              '，未声明规范版本的提供方 ' + item.unversionedProviders + ' 个']);
+          }
+          for (const path of dependencies.cycles) rows.push(['依赖循环', path.join(' → ')]);
+          for (const item of dependencies.blocked) rows.push([item.module, item.errors.join(' · ')]);
+          for (const edge of dependencies.edges) {
+            rows.push([edge.module + (edge.optional ? ' · 可选' : ' · 必需'),
+              edge.capability + ' → ' + (edge.satisfiedBy || edge.issue)]);
+          }
+          const labels = new Map([['legacy_scope','仍使用分组授权'],['unversioned','版本未声明或不规范'],['wildcard_methods','未限定方法']]);
+          const warnings = new Map();
+          for (const issue of permissions.warnings) {
+            const label = issue.module + ' · ' + (labels.get(issue.code) || issue.code);
+            if (!warnings.has(label)) warnings.set(label, []);
+            warnings.get(label).push(issue.capability || '请核对调用范围');
+          }
+          for (const [label, items] of warnings) rows.push([label,items.join('、')]);
+          const details = textElement('details','audit-block','');
+          details.append(textElement('summary','','模块覆盖、权限与依赖'),createInfoGroup(rows));
+          const baseline = baselinePanel(report);
+          body.append(baseline.box,details,contractCatalog(report));
+          await baseline.compare();
+          status.textContent = '已检查声明。调用方 ID 由模块提供，无法认证 root 进程身份。';
+        }, status);
+        panel.append(button, status, body);
+        centers.appendChild(panel);
+      }
+
+      function renderReport(report) {
+        addGroupTitle(centers, '诊断摘要');
+        const labels = new Map([['module_invalid','模块无效'], ['entry_unavailable','入口不可用'],
+          ['recovery_required','配置待恢复'], ['event_dead_letters','有死信待处理'],
+          ['service_dependency_failed','服务依赖异常'], ['zygisk_conflict','Zygisk 声明冲突'],
+          ['cycle','依赖循环'], ['missing','缺少服务'], ['not_service','未声明服务'], ['invalid','服务无效']]);
+        const plan = report.servicePlan;
+        const rows = [['注册表', report.modules + ' 个模块 · ' + report.providers + ' 个接口'],
+          ['声明依赖顺序', plan.order.join(' → ') || '无']];
+        for (const issue of [...report.issues, ...plan.issues]) {
+          const label = labels.get(issue.code) || issue.code;
+          const detail = issue.path ? issue.path.join(' → ') :
+            [issue.requiredBy, issue.module, issue.capability, issue.component].filter(Boolean).join(' · ');
+          rows.push([label, detail || '请检查对应组件']);
+        }
+        centers.appendChild(createInfoGroup(rows));
+        centers.appendChild(textElement('p','footnote','仅检查本地记录和声明。服务是否运行需单独探测。'));
+        governancePanel();
+      }
+
+      function renderServices({services}) {
+        addGroupTitle(centers, '服务 · ' + services.length);
+        for (const service of services) {
+          const id = shellQuote(service.module);
+          const buttons = [];
+          if (service.valid && service.probe) {
+            buttons.push(actionButton('健康检查', '', async () => {
+              const health = await callApi('services.health ' + id);
+              const state = !health.reachable ? '不可达' : health.healthy === true ? '健康' :
+                health.healthy === false ? '异常' : '可达，健康状态未知';
+              centerStatus.textContent = service.module + ' · ' + state + ' · ' + health.elapsedMs + ' ms';
+            }, centerStatus));
+            const probe = service.probe;
+            buttons.push(centerAction('后台查询', '提交 ' + service.module + ' 的状态查询任务？',
+              'tasks.start ' + [service.module, probe.capability, probe.method].map(shellQuote).join(' ')));
+          }
+          if (service.valid && service.probe && dashboardSupportsPlans) {
+            const spec = {module:service.module, capability:service.probe.capability, method:service.probe.method, everySec:60};
+            buttons.push(centerAction('创建每分钟计划', '保存 ' + service.module + ' 的周期查询？仅在检查到期计划时执行。',
+              'scheduler.create ' + shellQuote(JSON.stringify(spec))));
+          }
+          for (const action of service.actions) {
+            if (!service.valid || !lifecycle.has(action)) continue;
+            const label = lifecycle.get(action);
+            buttons.push(centerAction(label, '确认' + label + ' ' + service.module + '？', 'services.' + action + ' ' + id));
+          }
+          centerCard(service.name || service.module, service.valid ? service.module : '清单无效', buttons);
+        }
+      }
+
+      function renderTasks({tasks}) {
+        addGroupTitle(centers, '任务 · ' + tasks.length);
+        for (const t of tasks) {
+          const job = t.job;
+          const name = job.kind === 'dispatch' ? '分发事件 ' + (job.event || '') :
+            job.module + ' · ' + job.capability + '.' + job.method;
+          const buttons = [];
+          if (t.state === 'running' || t.state === 'queued') {
+            buttons.push(centerAction('取消任务', '取消任务 #' + t.id + '？已生效的操作无法撤销。',
+              'tasks.cancel ' + shellQuote(t.id)));
+          } else if (t.state === 'succeeded') {
+            buttons.push(actionButton('查看结果', '', async () => {
+              const task = await callApi('tasks.get ' + shellQuote(t.id));
+              const result = task.result || {};
+              const value = result.omitted ? '结果过大，已省略' : job.kind === 'dispatch' ?
+                '投递成功 ' + result.delivered + ' · 死信 ' + result.dead : JSON.stringify(result.data ?? result);
+              centerStatus.textContent = '#' + t.id + ' · ' + value.slice(0, 1024);
+            }, centerStatus));
+          }
+          centerCard('#' + t.id + ' ' + name, (phases.get(t.state) || t.state) + ' · ' + t.progress + '%' +
+            (t.error ? ' · ' + t.error : ''), buttons);
+        }
+      }
+
+      function renderEvents({counts, dead, delivered}) {
+        addGroupTitle(centers, '事件');
+        centerCard('待分发 ' + counts.pending + ' · 待确认 ' + counts.delivered,
+          '已确认 ' + counts.confirmed + ' · 死信 ' + counts.dead, counts.pending ?
+          [centerAction('后台分发', '向匹配的订阅者分发全部待处理事件？', 'events.dispatchAsync')] : []);
+        for (const e of dead) {
+          centerCard('#' + e.seq + ' ' + e.event, '失败 ' + e.attempts + ' 次',
+            [centerAction('重新排队', '将死信 #' + e.seq + ' 重新排队？需另行分发。', 'events.retryDead ' + shellQuote(e.seq))]);
+        }
+        for (const e of delivered) {
+          centerCard('#' + e.seq + ' ' + e.event, '已投递',
+            [centerAction('确认收到', '确认事件 #' + e.seq + '？确认后不能重试。', 'events.ack ' + shellQuote(e.seq))]);
+        }
+      }
+
+      let dashboardSupportsPlans = false;
+
+      function renderMetrics({enabled, samples, capacity, groups}) {
+        addGroupTitle(centers, '调用统计');
+        centerCard(enabled ? '正在采集' : '采集已关闭', samples + ' / ' + capacity + ' 条本地样本', [
+          centerAction(enabled ? '关闭统计' : '开启统计', '更改本地耗时和成功率采集状态？', enabled ? 'metrics.disable' : 'metrics.enable'),
+          centerAction('清空样本', '永久清空已采集的耗时样本？', 'metrics.clear'),
+        ]);
+        for (const row of groups) {
+          centerCard(row.operation, row.calls + ' 次 · 成功 ' + (row.successRate * 100).toFixed(1) +
+            '% · 超时 ' + row.timeouts + ' 次 · P95 ' + (row.p95Us / 1000).toFixed(2) + ' ms', []);
+        }
+      }
+
+      function renderSchedules({plans}) {
+        addGroupTitle(centers, '诊断计划 · ' + plans.length);
+        centerCard('手动调度', '刷新只读取记录。检查时会核对上次结果并提交到期查询。', [
+          centerAction('检查到期计划', '提交所有到期的诊断查询？', 'scheduler.tick'),
+        ]);
+        for (const p of plans) {
+          const id = shellQuote(p.id);
+          const controls = [centerAction('移除计划', '移除计划 #' + p.id + '？已提交的任务继续执行。', 'scheduler.remove ' + id)];
+          if (p.nextMs != null || p.taskId != null) {
+            controls.unshift(centerAction(p.paused ? '恢复计划' : '暂停计划', '更改计划 #' + p.id + ' 的调度状态？',
+              (p.paused ? 'scheduler.resume ' : 'scheduler.pause ') + id));
+          }
+          const when = p.paused ? '已暂停' : p.waiting ? '等待任务 #' + p.spec.afterTask :
+            p.taskId != null ? '待核对任务 #' + p.taskId : p.nextMs == null ? '已结束' : new Date(p.nextMs).toLocaleString();
+          centerCard('#' + p.id + ' · ' + p.spec.module + ' · ' + p.spec.capability + '.' + p.spec.method,
+            when + ' · ' + p.last, controls);
+        }
+      }
+
+      async function loadCenters(message) {
+        if (centerRefresh.disabled) return;
+        centerRefresh.disabled = true;
+        centerStatus.textContent = '正在读取…';
+        try {
+          const sources = [['diagnostics.summary',renderReport], ['services.list',renderServices], ['tasks.list',renderTasks], ['events.summary',renderEvents]];
+          let data;
+          try {
+            data = await callApi('dashboard.runtime');
+            sources.push(['metrics.summary',renderMetrics], ['scheduler.list',renderSchedules]);
+          } catch (error) {
+            if (error.code !== 'method_not_found') throw error;
+            data = {};
+            await Promise.all(sources.map(async ([key]) => {
+              try { data[key] = {data:await callApi(key)}; }
+              catch (failure) { data[key] = {error:failure}; }
+            }));
+          }
+          dashboardSupportsPlans = !!data['scheduler.list']?.data;
+          centers.replaceChildren();
+          commandPanel();
+          for (const [command, render] of sources) {
+            const result = data[command];
+            if (result?.data) render(result.data);
+            else centers.appendChild(textElement('p', 'footnote', command + ' 读取失败：' + (result?.error?.message || '无数据')));
+          }
+          centerStatus.textContent = message || '已读取。刷新可查看最新任务进度。';
+          centerRefresh.textContent = '刷新运行状态';
+        } catch (error) {
+          centerStatus.textContent = '读取失败：' + error.message;
+        } finally {
+          centerRefresh.disabled = false;
+        }
+      }
+      centerRefresh.addEventListener('click', () => loadCenters());
+
+      function renderDiagnostics(status, plan) {
+        const summary = document.getElementById('zygisk-summary');
+        try {
+          const rows = [
+            ['本次启动的系统服务回调', status.preServerSpecialize === 'observed_this_boot' ? '已观察到' : '未知'],
+            ['声明冲突', String(plan.conflictCount)],
+          ];
+          for (const target of plan.targets) {
+            const names = target.participants.map(p => p.module).join('、');
+            rows.push([target.process + ' · ' + target.target,
+              names + (target.exclusiveConflict ? ' · 独占冲突' : target.priorityTie ? ' · 优先级相同' : '')]);
+          }
+          summary.replaceChildren(createInfoGroup(rows), textElement('p','footnote','仅比较模块声明，实际执行顺序由加载器和各模块决定。'));
+        } catch (error) {
+          summary.textContent = error.message;
+        }
+      }
       let selectedModule = null;
       let activeMenuHost = null;
       let menuCurrentPage = null;
@@ -2000,6 +2821,12 @@
       let menuPageMenuGroup = null;
       let menuScrollY = 0;
       let menuRequestId = 0;
+      let leaveBatch = null;
+      function canLeaveBatch() {
+        if (leaveBatch && !leaveBatch()) return false;
+        leaveBatch = null;
+        return true;
+      }
       let appLabels = {};
       let appLabelRequestSeq = 0;
       let modulesScrollY = 0;
@@ -2009,8 +2836,6 @@
       let currentModulesData = null;
       let updatesByModule = new Map();
       let updateCheckInFlight = false;
-      let updateInstallInFlight = false;
-      let useMirrorUpdates = false;
       let activeUpdate = null;
       let updateSheetReturnFocus = null;
 
@@ -2018,50 +2843,40 @@
         return new Promise(resolve => {
           const bridge = window.ksu;
           if (!bridge || typeof bridge.exec !== 'function') {
-            resolve({ errno: 1, stdout: '', stderr: 'KernelSU WebUI bridge is unavailable' });
+            resolve({ errno: 1, code:'api_unavailable', stdout: '', stderr: 'KernelSU WebUI bridge is unavailable' });
             return;
           }
           const callbackName = '__chiribana_cb_' + Date.now() + '_' + (++cbSequence);
           let settled = false;
           let timer = 0;
-          const finish = (errno, stdout, stderr) => {
+          const finish = (errno, stdout, stderr, code) => {
             if (settled) return;
             settled = true;
             if (timer) clearTimeout(timer);
             delete window[callbackName];
             resolve({
-              errno: Number(errno) || 0,
+              errno: Number(errno) || 0, code,
               stdout: String(stdout || ''),
               stderr: String(stderr || ''),
             });
           };
 
-          // Prefer the synchronous overload used by SukiSU Nova and classic
-          // KernelSU hosts. It avoids the callback timer on the initial load.
-          try {
-            const result = bridge.exec(command);
-            if (result && typeof result.then === 'function') {
-              result.then(
-                value => finish(0, String(value || ''), ''),
-                error => finish(1, '', String(error)),
-              );
-              return;
-            }
-            if (typeof result === 'string') {
-              finish(0, result, '');
-              return;
-            }
-          } catch (error) {
-            // Host only exposes the callback overload; fall through.
-          }
-
+          // A command may mutate state. Never retry a call after an ambiguous return.
           window[callbackName] = finish;
-          timer = setTimeout(() => finish(1, '', 'WebUI command timed out'), 5000);
+          timer = setTimeout(() => finish(1, '', 'WebUI command timed out', 'api_timeout'), 65000);
           try {
-            const result = bridge.exec(command, '{}', callbackName);
+            let result;
+            try {
+              result = bridge.exec(command, '{}', callbackName);
+            } catch (error) {
+              if (!/overload|argument|signature/i.test(String(error))) throw error;
+              result = bridge.exec(command);
+            }
             if (result && typeof result.then === 'function') {
               result.then(
-                value => finish(0, String(value || ''), ''),
+                value => typeof value === 'object' && value !== null
+                  ? finish(value.errno, value.stdout, value.stderr)
+                  : finish(0, String(value || ''), ''),
                 error => finish(1, '', String(error)),
               );
             } else if (typeof result === 'string') {
@@ -2073,147 +2888,50 @@
         });
       }
 
+      function apiFailure(code,message) {
+        const failure = new Error(message || errorsByName.get(code) || 'API 调用失败');
+        failure.code = code;
+        return failure;
+      }
+
       async function callApi(command) {
         const result = await ksuExec(HUB + ' ' + command);
-        const stdout = result.stdout.trim();
+        if (result.errno !== 0) {
+          throw apiFailure(result.code || 'api_call_failed',result.stderr.trim());
+        }
+        const invalid = () => apiFailure('invalid_api_response');
         let payload;
         try {
-          payload = JSON.parse(stdout);
-        } catch (error) {
-          throw new Error(result.stderr.trim() || 'API 返回了无法解析的数据');
+          payload = JSON.parse(result.stdout);
+        } catch {
+          throw invalid();
         }
-        if (!payload || payload.ok !== true) {
-          const message = payload && payload.error && payload.error.message
-            ? payload.error.message
-            : (result.stderr.trim() || 'API 调用失败');
-          throw new Error(message);
+        if (payload?.apiVersion !== 1 || typeof payload.ok !== 'boolean') throw invalid();
+        if (payload.ok) {
+          if (!('data' in payload) || 'error' in payload) throw invalid();
+          return payload.data;
         }
-        return payload.data;
+        const error = payload.error;
+        if ('data' in payload || typeof error?.code !== 'string' || !error.code.trim() ||
+            typeof error.message !== 'string') throw invalid();
+        throw apiFailure(error.code,error.message);
       }
 
-      function parseModuleProp(text) {
-        const values = {};
-        for (const line of String(text || '').split(/\r?\n/)) {
-          const index = line.indexOf('=');
-          if (index > 0) values[line.slice(0, index).trim()] = line.slice(index + 1).trim();
-        }
-        return values;
-      }
-
-      function moduleDirectory(module) {
-        const warnings = Array.isArray(module.warnings) ? module.warnings : [];
-        for (const warning of warnings) {
-          if (typeof warning !== 'string') continue;
-          const match = warning.match(/does not match directory\s+([A-Za-z0-9._-]+)/i);
-          if (match) return match[1];
-        }
-        return module.id || '';
-      }
-
-      async function readModuleField(moduleId, field, directory) {
-        const dir = directory || moduleId;
-        const direct = '/data/adb/modules/' + dir + '/module.prop';
-        const read = async path => (await ksuExec("sed -n 's/^" + field + "=//p' " + path + " 2>/dev/null | head -n 1")).stdout.trim();
-        let value = await read(direct);
-        if (value) return value;
-        const found = await ksuExec("grep -l '^id=" + moduleId + "$' /data/adb/modules/*/module.prop 2>/dev/null | head -n 1");
-        const path = found.stdout.trim();
-        if (!path) return '';
-        return await read(path);
-      }
-
-      async function legacyModules() {
-        const data = await callApi('modules.list');
-        const modules = Array.isArray(data.modules) ? data.modules : [];
-        const enriched = await Promise.all(modules.map(async module => {
-          let name = '';
-          let author = '';
-          let description = '';
-          const directory = moduleDirectory(module);
-          try {
-            name = await readModuleField(module.id, 'name', directory);
-            author = await readModuleField(module.id, 'author', directory);
-            description = await readModuleField(module.id, 'description', directory);
-          } catch (_) {}
-          const valid = module.valid !== false;
-          return {
-            ...module,
-            directory,
-            name: name || module.name || module.id,
-            author: author || module.author || '',
-            description: description || module.description || '',
-            enabled: valid,
-            pendingUpdate: false,
-            hasWebUi: true,
-            hasApi: valid,
-            apiLoaded: valid,
-            apiVersion: 1,
-          };
-        }));
-        let installedCount = enriched.length;
+      async function readDashboard() {
+        let snapshot;
         try {
-          const listing = await ksuExec('ls -1 /data/adb/modules 2>/dev/null | wc -l');
-          const count = Number.parseInt(listing.stdout.trim(), 10);
-          if (Number.isFinite(count) && count > 0) installedCount = count;
-        } catch (_) {}
-        return { modules: enriched, hubApiVersion: 1, installedCount };
-      }
-
-      async function callHub(method) {
-        if (method === 'modules.list') return legacyModules();
-        if (method === 'system.info') return callApi('system.info');
-        if (method.startsWith('modules.api ')) {
-          const parts = method.split(' ');
-          const moduleId = parts[1];
-          const action = parts[2];
-          if (action === 'info') {
-            const module = await callApi('modules.get ' + moduleId);
-            const warnings = Array.isArray(module.warnings) ? module.warnings : [];
-            return {
-              compatibility: 'compatible',
-              moduleApiVersion: 1,
-              hubApiVersion: 1,
-              warnings,
-              result: {
-                compatibility: 'compatible',
-                moduleApiVersion: 1,
-                hubApiVersion: 1,
-                capabilities: Array.isArray(module.effectiveCapabilities) ? module.effectiveCapabilities : [],
-                warnings,
-                releaseUrl: '',
-                sourceUrl: '',
-              },
-            };
-          }
-          if (action === 'status') {
-            try { return { result: await callApi('status.get ' + moduleId) }; }
-            catch (_) { return { result: {} }; }
-          }
-          if (action === 'actions') return { result: { actions: [] } };
-          throw new Error('不支持的模块 API 方法');
-        }
-        if (method.startsWith('updates.')) return { updates: [] };
-        throw new Error('当前 API 不支持旧 WebUI 方法: ' + method);
-      }
-
-      function loadMirrorPreference() {
-        if (!mirrorSwitch) return;
-        try {
-          useMirrorUpdates = window.localStorage.getItem(UPDATE_MIRROR_KEY) === '1';
+          snapshot = await callApi('dashboard.snapshot');
         } catch (error) {
-          useMirrorUpdates = false;
+          if (error.code !== 'method_not_found') throw error;
+          const keys = ['modules.list','groups.list','system.info','zygisk.status','zygisk.plan'];
+          snapshot = Object.fromEntries(await Promise.all(keys.map(async k => [k,await callApi(k)])));
         }
-        mirrorSwitch.setAttribute('aria-checked', useMirrorUpdates ? 'true' : 'false');
-      }
-
-      function toggleMirrorPreference() {
-        useMirrorUpdates = !useMirrorUpdates;
-        mirrorSwitch.setAttribute('aria-checked', useMirrorUpdates ? 'true' : 'false');
-        try {
-          window.localStorage.setItem(UPDATE_MIRROR_KEY, useMirrorUpdates ? '1' : '0');
-        } catch (error) {
-          // The preference still applies for this WebUI session.
+        const data = snapshot['modules.list'];
+        for (const module of data.modules) {
+          module.hasApi = true;
+          module.apiLoaded = module.valid;
         }
+        return snapshot;
       }
 
       function setUpdateStatus(text) {
@@ -2249,12 +2967,22 @@
         setUpdatesBusy(true);
         if (manual) setUpdateStatus('正在检查更新…');
         try {
-          const command = 'updates.check' + (useMirrorUpdates ? ' --mirror' : '');
-          const result = await callHub(command);
-          updatesByModule = updateResultMap(result);
+          const candidates = (currentModulesData?.modules || [])
+            .filter(m => m.valid && m.provides?.update?.methods?.includes('check'));
+          const updates = [];
+          let unknown = 0;
+          for (const module of candidates) {
+            try {
+              const {data} = await callApi('update.check ' + shellQuote(module.id));
+              if (typeof data?.updateAvailable !== 'boolean') unknown++;
+              else updates.push({...data, moduleId: module.id});
+            } catch (_) { unknown++; }
+          }
+          updatesByModule = updateResultMap(updates);
           if (currentModulesData) renderModules(currentModulesData);
-          const count = updatesByModule.size;
-          setUpdateStatus(count ? '发现 ' + count + ' 个可用更新' : '所有模块均为最新版本');
+          setUpdateStatus(candidates.length
+            ? '已确认 ' + updates.length + ' 个模块，有更新 ' + updatesByModule.size + ' 个，结果未知 ' + unknown + ' 个'
+            : '当前没有可检查更新的模块');
         } catch (error) {
           if (manual) {
             setUpdateStatus('检查更新失败：' + friendlyUpdateError(error));
@@ -2304,9 +3032,9 @@
         updateSheetChangelog.textContent = changelog || '暂无更新日志';
         updateSheetMessage.textContent = '';
         updateSheetMessage.hidden = true;
-        updateConfirmButton.disabled = false;
-        updateConfirmButton.setAttribute('aria-busy', 'false');
-        updateConfirmButton.textContent = '更新';
+        updateConfirmButton.hidden = true;
+        updateSheetMessage.textContent = '请通过模块管理器安装更新。';
+        updateSheetMessage.hidden = false;
         updateCancelButton.disabled = false;
 
         updateBackdrop.hidden = false;
@@ -2353,44 +3081,8 @@
         }
       }
 
-      async function confirmUpdate() {
-        if (!activeUpdate || updateInstallInFlight) return;
-        const moduleId = String(activeUpdate.module.id || '');
-        if (!isValidModuleId(moduleId)) {
-          updateSheetMessage.textContent = '无效的模块 ID。';
-          updateSheetMessage.hidden = false;
-          return;
-        }
-        updateInstallInFlight = true;
-        updateConfirmButton.disabled = true;
-        updateConfirmButton.setAttribute('aria-busy', 'true');
-        updateConfirmButton.textContent = '更新中…';
-        updateCancelButton.disabled = true;
-        updateSheetMessage.textContent = '';
-        updateSheetMessage.hidden = true;
-        try {
-          const result = await callHub('updates.install ' + moduleId);
-          const rebootRequired = result && result.rebootRequired === true;
-          updateSheetMessage.textContent = rebootRequired
-            ? '更新完成，请重启设备。'
-            : '更新完成。';
-          updateSheetMessage.hidden = false;
-          updateConfirmButton.textContent = '已更新';
-          updateCancelButton.disabled = false;
-        } catch (error) {
-          updateSheetMessage.textContent = '更新失败：' + friendlyUpdateError(error);
-          updateSheetMessage.hidden = false;
-          updateConfirmButton.disabled = false;
-          updateConfirmButton.textContent = '更新';
-          updateCancelButton.disabled = false;
-        } finally {
-          updateInstallInFlight = false;
-          updateConfirmButton.setAttribute('aria-busy', 'false');
-        }
-      }
-
       function selectTab(name) {
-        if (!panelNames.includes(name)) return;
+        if (!panelNames.includes(name) || !canLeaveBatch()) return;
         if (selectedModule !== null) {
           detailRequestId += 1;
           selectedModule = null;
@@ -2465,10 +3157,24 @@
         item.value = value;
         setMenuMessage('');
         try {
-          await callHub(
-            'menus.set ' + shellQuote(groupId) + ' ' + shellQuote(String(item.id))
-            + ' ' + shellQuote(JSON.stringify(value)),
-          );
+          if (!item.module || !item.key) throw new Error('缺少配置目标');
+          if (item.stageChange) {
+            item.stageChange(item.key, value);
+            if (onSuccess) onSuccess();
+            return;
+          }
+          if (item.reversible) {
+            if (!window.confirm('保存“' + (item.label || item.key) + '”并记录可回滚版本？')) {
+              item.value = previous;
+              if (revert) revert();
+              return;
+            }
+            const result = await callApi('config.transaction ' + [item.module, JSON.stringify({[item.key]: value})].map(shellQuote).join(' '));
+            if (activeMenuHost === groupId) setMenuMessage('版本 ' + result.revision +
+              (item.manual ? ' · 尚需应用更改' : ' · 已保存'));
+          } else {
+            await callApi('config.set ' + [item.module, item.key, JSON.stringify(value)].map(shellQuote).join(' '));
+          }
           if (item.refresh === true) {
             refreshMenuHost(groupId);
           } else if (typeof onSuccess === 'function') {
@@ -2495,9 +3201,8 @@
         button.disabled = true;
         setMenuMessage('');
         try {
-          await callHub(
-            'menus.action ' + shellQuote(groupId) + ' ' + shellQuote(String(item.id)),
-          );
+          if (item.action !== 'apply' || !item.module) throw new Error('未声明配置操作');
+          await callApi('config.apply ' + shellQuote(item.module));
           setMenuMessage('操作已执行');
           refreshMenuHost(groupId);
         } catch (error) {
@@ -2656,7 +3361,7 @@
           let next = input.value;
           if (numeric) {
             next = Number(input.value);
-            if (!Number.isFinite(next)) {
+            if (!input.value.trim() || !Number.isFinite(next)) {
               setMenuMessage('请输入有效数字');
               input.value = item.value === null || item.value === undefined ? '' : String(item.value);
               return;
@@ -2775,7 +3480,7 @@
           return field;
         }
         let search = null;
-        if (item.search === true || item.pageTemplate) {
+        if (item.search === true || item.searchable === true || item.pageTemplate) {
           search = document.createElement('input');
           search.className = 'menu-input menu-app-search';
           search.type = 'search';
@@ -2874,6 +3579,7 @@
           });
           sorted.forEach(row => list.appendChild(row));
           rows.length = 0;
+          rows.push(['依赖可用顺序', dependencies.order.join(' → ') || '无']);
           rows.push(...sorted);
         }
         if (search) search.addEventListener('input', applyFilter);
@@ -2916,6 +3622,195 @@
         return field;
       }
 
+      function renderModuleTools(item) {
+        const panel = document.createElement('div');
+        panel.className = 'module-tools';
+        const actions = document.createElement('div');
+        actions.className = 'center-actions';
+        const status = textElement('p','footnote','');
+        status.setAttribute('role','status');
+        const output = document.createElement('textarea');
+        output.readOnly = true;
+        output.hidden = true;
+        output.setAttribute('aria-label','结果文本');
+        const show = value => {
+          output.value = typeof value === 'string' ? value : JSON.stringify(value,null,2);
+          output.hidden = false;
+        };
+        const run = (method, ...args) =>
+          callApi(method + ' ' + [item.module,...args].map(shellQuote).join(' '));
+        let busy = false;
+        function button(label, work, confirm = '') {
+          const btn = textElement('button','tinted-button',label);
+          btn.type = 'button';
+          btn.addEventListener('click', async () => {
+            if (busy || btn.disabled || (confirm && !window.confirm(confirm))) return;
+            busy = true;
+            actions.inert = true;
+            status.textContent = '正在读取…';
+            try {
+              status.textContent = await work();
+            } catch (error) {
+              status.textContent = '操作失败：' + error.message;
+            } finally {
+              busy = false;
+              actions.inert = false;
+            }
+          });
+          actions.appendChild(btn);
+          return btn;
+        }
+        if (item.tool === 'storage') {
+          status.textContent = '查看 API 存储配额与键名。不会读取字段值。';
+          button('查看用量',async () => {
+            const info = await run('storage.info');
+            show(info.keys.join('\n') || '暂无数据');
+            return info.keys.length + ' / ' + info.maxKeys + ' 个键 · ' + info.usedBytes + ' / ' +
+              info.quotaBytes + ' 字节 · 版本 ' + info.revision;
+          });
+        } else if (item.tool === 'logs') {
+          const level = document.createElement('select');
+          level.className = 'menu-select';
+          level.setAttribute('aria-label','最低日志级别');
+          for (const [value,name] of [['debug','全部级别'],['info','信息及以上'],['warn','警告及以上'],['error','错误及以上'],['fatal','严重错误']]) {
+            const option = textElement('option','',name);
+            option.value = value;
+            level.appendChild(option);
+          }
+          level.value = 'debug';
+          panel.appendChild(level);
+          status.textContent = '最低级别只用于 API 结构化日志。模块原始日志单独读取。';
+          button('查询日志',async () => {
+            const page = await run('logs.query',level.value,0,256);
+            show(page.entries.map(e => new Date(e.timeMs).toLocaleString() + ' [' + e.level + '] ' +
+              e.message + ' ' + JSON.stringify(e.fields)).join('\n') || '暂无记录');
+            return page.entries.length + ' 条记录' + (page.gap ? ' · 更早记录已轮转' : '');
+          });
+          button('导出 JSONL',async () => {
+            const page = await run('logs.export',level.value,0,256);
+            show(page.jsonl);
+            return page.jsonl ? '可选择下方文本复制保存' : '暂无记录';
+          });
+          if (item.methods.includes('read')) button('读取模块日志',async () => {
+            const page = await run('logs.tail',80);
+            show(page.lines.join('\n') || '暂无记录');
+            return '模块日志 · ' + page.lines.length + ' 行' + (page.truncated ? ' · 仅末尾部分' : '');
+          });
+        } else if (item.tool === 'update' && item.methods.includes('check')) {
+          button('查询版本',async () => {
+            const {data} = await run('update.check');
+            show(data);
+            return data?.updateAvailable === true ? '发现更新' : data?.updateAvailable === false ? '已是最新' : '更新状态未知';
+          });
+        } else if (item.tool === 'backup') {
+          if (item.methods.includes('export')) button('导出模块原始备份',async () => {
+            const {data} = await run('backup.export');
+            show(data);
+            return '这是模块原始格式。请使用模块自身的恢复入口。';
+          },'原始备份可能包含私有配置。确认在页面显示？');
+          if (item.keys.length) {
+            const input = document.createElement('textarea');
+            input.placeholder = '粘贴公共设置备份，或点击生成备份';
+            input.setAttribute('aria-label','公共设置备份');
+            input.spellcheck = false;
+            const fields = document.createElement('div');
+            fields.className = 'center-actions';
+            let checks = [];
+            let preview = null;
+            const invalidate = () => { preview = null; restore.disabled = true; };
+            const selected = () => checks.filter(c => c.checked).map(c => c.value);
+            function choices(keys) {
+              invalidate();
+              fields.replaceChildren();
+              checks = keys.map(key => {
+                const label = document.createElement('label');
+                const check = document.createElement('input');
+                check.type = 'checkbox';
+                check.checked = true;
+                check.value = key;
+                check.addEventListener('change', () => { invalidate(); status.textContent = '请重新预览所选字段'; });
+                label.append(check,textElement('span','',key));
+                fields.appendChild(label);
+                return check;
+              });
+            }
+            const selection = () => {
+              const keys = selected();
+              if (!keys.length) throw new Error('请至少选择一个字段');
+              return keys;
+            };
+            status.textContent = '勾选可回滚字段。导入后请先校验，再确认要恢复的差异。';
+            button('生成设置备份',async () => {
+              const keys = selection();
+              const data = await run('backup.create',...keys);
+              input.value = JSON.stringify(data);
+              choices(keys);
+              return '已生成 ' + keys.length + ' 项设置备份，请复制保存。';
+            });
+            button('校验备份',async () => {
+              const raw = input.value.trim();
+              const data = await run('backup.verify',raw);
+              if (raw !== input.value.trim()) throw new Error('备份已变化');
+              choices(data.keys);
+              return '校验通过 · 设置版本 ' + data.schemaVersion + ' · 请选择恢复字段';
+            });
+            button('预览恢复',async () => {
+              invalidate();
+              const raw = input.value.trim();
+              const keys = selection();
+              const data = await run('backup.preview',raw,...keys);
+              if (raw !== input.value.trim() || JSON.stringify(keys) !== JSON.stringify(selected())) throw new Error('选择已变化');
+              if (!data.changes.length) return '所选设置没有变化';
+              const message = data.changes.map(c => c.key + ' · ' + JSON.stringify(c.before) +
+                ' → ' + JSON.stringify(c.after)).join('\n');
+              preview = {raw,keys,snapshot:data.snapshot,message};
+              restore.disabled = false;
+              return message;
+            });
+            const restore = button('确认恢复',async () => {
+              const plan = preview;
+              if (!plan || !window.confirm('确认恢复以下设置？\n' + plan.message)) return plan?.message || '请重新预览';
+              invalidate();
+              const result = await run('backup.apply',plan.raw,JSON.stringify(plan.snapshot),...plan.keys);
+              return '已恢复 · 版本 ' + result.revision + (result.commit === 'manual' ? ' · 请到设置页应用更改' : '');
+            });
+            input.addEventListener('input', () => { choices(item.keys); status.textContent = '请校验粘贴的备份'; });
+            choices(item.keys);
+            panel.append(fields,input);
+          }
+        }
+        if (!actions.children.length) status.textContent = '模块未声明可用方法';
+        panel.append(actions,status,output);
+        return panel;
+      }
+
+      function renderHistory(groupId, item) {
+        const box = document.createElement('div');
+        const status = textElement('p', 'footnote', '');
+        const body = document.createElement('div');
+        const id = shellQuote(item.module);
+        const load = actionButton('查看配置历史', '', async () => {
+          body.replaceChildren();
+          const {history, revision} = await callApi('config.history ' + id);
+          status.textContent = history.length ? '当前版本 ' + revision : '暂无可回滚记录';
+          const stages = new Map([['reverted','已撤销'], ['committed','已保存'], ['pending','未完成'], ['recovery_required','需恢复']]);
+          for (const entry of history) {
+            addInfoRow(body, '#' + entry.revision + ' · ' + entry.keys.join('、'), stages.get(entry.stage) || entry.stage);
+          }
+          const target = history.find(e => e.stage !== 'reverted');
+          if (!target) return;
+          const prompt = '撤销 ' + item.module + ' 的版本 #' + target.revision + '？涉及 ' +
+            target.keys.join('、') + (item.manual ? '。撤销后仍需应用更改。' : '。');
+          body.appendChild(actionButton('撤销 #' + target.revision, prompt, async () => {
+            await callApi('config.rollback ' + id + ' ' + shellQuote(target.revision));
+            refreshMenuHost(groupId);
+          }, status));
+        }, status);
+        box.className = 'history-box';
+        box.append(load, status, body);
+        return box;
+      }
+
       function renderMenuAction(groupId, item) {
         const button = document.createElement('button');
         button.type = 'button';
@@ -2954,12 +3849,18 @@
             return renderMenuInput(groupId, item, true);
           case 'app-list':
             return renderMenuAppList(groupId, item);
+          case 'string-list':
+          case 'package-list':
           case 'path-list':
             return renderMenuList(groupId, item, true);
           case 'submenu':
             return renderMenuSubmenu(groupId, item);
           case 'status':
             return renderMenuStatus(item);
+          case 'module-tools':
+            return renderModuleTools(item);
+          case 'history':
+            return renderHistory(groupId, item);
           case 'action':
             return renderMenuAction(groupId, item);
           default:
@@ -3032,6 +3933,71 @@
         menuOverflowButton.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
       }
 
+      function offerBatch(groupId, sections) {
+        const widgets = ['switch','number','text','select','segmented','multi-select'];
+        const fields = sections.flatMap(s => s.items || []).filter(i =>
+          i.reversible && !i.readonly && !i.disabled && widgets.includes(i.widget));
+        if (fields.length < 2 || !fields.every(i => i.module === fields[0].module)) return;
+        const module = fields[0].module;
+        const request = menuRequestId;
+        const status = textElement('p','footnote','');
+        const open = actionButton('批量编辑', '', async () => {
+          const snapshot = await callApi('config.snapshot ' + shellQuote(module));
+          if (request !== menuRequestId || activeMenuHost !== groupId) return;
+          const patch = Object.create(null);
+          const controls = document.createElement('div');
+          controls.className = 'group';
+          const note = textElement('p','footnote','');
+          const actions = document.createElement('div');
+          actions.className = 'center-actions';
+          const save = textElement('button','tinted-button','提交更改');
+          const discard = textElement('button','tinted-button','退出编辑');
+          save.type = discard.type = 'button';
+          const describe = () => {
+            save.disabled = !Object.keys(patch).length;
+            note.textContent = '版本 ' + snapshot.revision + ' · 已修改 ' + Object.keys(patch).length +
+              ' 项。仅保存发生变化的字段。' + (fields[0].manual ? '提交后还需应用更改。' : '');
+          };
+          const stageChange = (key, value) => {
+            if (JSON.stringify(value) === JSON.stringify(snapshot.values[key])) delete patch[key];
+            else patch[key] = value;
+            describe();
+          };
+          for (const item of fields) {
+            if (!Object.prototype.hasOwnProperty.call(snapshot.values,item.key)) throw new Error('配置已变化，请刷新');
+            controls.appendChild(renderMenuItem(groupId, {...item, value:snapshot.values[item.key], stageChange}));
+          }
+          leaveBatch = () => !discard.disabled &&
+            (!Object.keys(patch).length || window.confirm('放弃未提交的更改？'));
+          discard.addEventListener('click', () => {
+            if (canLeaveBatch()) refreshMenuHost(groupId);
+          });
+          save.addEventListener('click', async () => {
+            if (save.disabled || request !== menuRequestId) return;
+            const changes = fields.filter(f => Object.prototype.hasOwnProperty.call(patch,f.key));
+            if (!changes.length || !window.confirm('一并保存以下配置？\n' +
+              changes.map(f => (f.label || f.key) + ' · ' + JSON.stringify(snapshot.values[f.key]) +
+                ' → ' + JSON.stringify(patch[f.key])).join('\n'))) return;
+            save.disabled = discard.disabled = controls.inert = true;
+            note.textContent = '正在提交…';
+            try {
+              await callApi('config.commit ' + [module, JSON.stringify(snapshot), JSON.stringify(patch)].map(shellQuote).join(' '));
+              if (request === menuRequestId) {
+                leaveBatch = null;
+                refreshMenuHost(groupId);
+              }
+            } catch (error) {
+              note.textContent = '提交失败，请退出编辑后核对当前值。' + error.message;
+              discard.disabled = false;
+            }
+          });
+          describe();
+          actions.append(save, discard);
+          menuDetailContent.replaceChildren(actions, note, controls);
+        }, status);
+        menuDetailContent.append(open,status);
+      }
+
       function renderMenuSections(groupId, sections) {
         menuDetailContent.replaceChildren();
         const pageHeader = sections.find(section => section && section.kind === 'page-header');
@@ -3043,6 +4009,7 @@
             menuDetailSubtitle.textContent = label || String(pageHeader.subtitle || pageHeader.app);
           }
         }
+        offerBatch(groupId, sections);
         const pageMenuSections = sections.filter(section => section && section.kind === 'page-menu');
         menuPageMenuItems = pageMenuSections.flatMap(section => Array.isArray(section.items) ? section.items : []);
         menuPageMenuGroup = groupId;
@@ -3074,10 +4041,10 @@
         setMenuMessage('');
         menuDetailContent.replaceChildren();
         menuDetailContent.appendChild(createLoadingCard('正在读取模块菜单…'));
-        let command = 'menus.get ' + shellQuote(hostId);
+        let command = 'menu.get ' + shellQuote(hostId);
         if (page) command += ' ' + shellQuote(page);
         try {
-          const data = await callHub(command);
+          const data = await callApi(command);
           if (requestId !== menuRequestId || activeMenuHost !== hostId) return;
           const sections = data && Array.isArray(data.sections) ? data.sections : [];
           if (!sections.length) {
@@ -3088,11 +4055,7 @@
         } catch (error) {
           if (requestId !== menuRequestId || activeMenuHost !== hostId) return;
           const message = error instanceof Error ? error.message : String(error);
-          if (/unknown method: menus\.get/.test(message)) {
-            renderMenuFallback(host, '菜单 API 尚未接入', '菜单内容将在 API 接入后显示', host.description);
-          } else {
-            renderMenuFallback(host, '读取失败', '菜单读取失败', message);
-          }
+          renderMenuFallback(host, '读取失败', '菜单读取失败', message);
         }
       }
 
@@ -3106,7 +4069,7 @@
       }
 
       function menuBackAction() {
-        if (activeMenuHost === null) return;
+        if (activeMenuHost === null || !canLeaveBatch()) return;
         if (menuPageStack.length) {
           const page = menuPageStack.pop();
           menuRequestId += 1;
@@ -3240,8 +4203,8 @@
           const isNewerApi = hasValidApiVersion
             && Number.isFinite(Number(hubApiVersion))
             && moduleApiVersion > Number(hubApiVersion);
-          const apiLoaded = hasValidApiVersion && !isNewerApi;
-          statusColumn.appendChild(renderBadge(apiLoaded ? '已加载' : '未加载', 'module-api-state'));
+          const apiLoaded = module.valid && hasValidApiVersion && !isNewerApi;
+          statusColumn.appendChild(renderBadge(apiLoaded ? '声明有效' : '不可用', 'module-api-state'));
         }
         row.appendChild(statusColumn);
         row.appendChild(createSvgUse('icon-chevron', 'icon module-chevron'));
@@ -3330,20 +4293,6 @@
         group.className = 'group';
         rows.forEach(([label, value]) => addInfoRow(group, label, value));
         return group;
-      }
-
-      function isValidModuleId(id) {
-        return typeof id === 'string' && /^[A-Za-z0-9._-]+$/.test(id);
-      }
-
-      async function callModuleApi(moduleId, method) {
-        if (!isValidModuleId(moduleId)) throw new Error('无效的模块 ID');
-        if (!['info', 'status', 'actions'].includes(method)) throw new Error('不支持的模块 API 方法');
-        const data = await callHub('modules.api ' + moduleId + ' ' + method);
-        if (!data || typeof data !== 'object' || !Object.prototype.hasOwnProperty.call(data, 'result')) {
-          throw new Error('模块 API 返回了无效的响应');
-        }
-        return data;
       }
 
       function formatStatusKey(key) {
@@ -3499,7 +4448,7 @@
         detailStatus.textContent = module.pendingUpdate ? '待更新' : (module.enabled ? '已启用' : '已禁用');
         detailStatus.className = 'badge detail-status';
         detailStatus.hidden = false;
-        detailLoaded.textContent = module.apiLoaded ? '已加载' : '未加载';
+        detailLoaded.textContent = module.apiLoaded ? '声明有效' : '不可用';
         detailLoaded.hidden = false;
 
         detailContent.replaceChildren();
@@ -3522,62 +4471,16 @@
 
       async function loadModuleDetail(module, requestId, loadingCard) {
         if (requestId !== detailRequestId || selectedModule !== module) return;
-        if (!module.hasApi) {
-          loadingCard.replaceWith(createInfoGroup([
-            ['接入状态', '未接入 Chiribana API'],
-            ['API 版本', '—'],
-            ['能力', '—'],
-          ]));
-          return;
-        }
-
-        let info;
-        try {
-          info = await callModuleApi(module.id, 'info');
-        } catch (error) {
-          if (requestId !== detailRequestId || selectedModule !== module) return;
-          loadingCard.replaceWith(createStateCard(
-            '模块 API 调用失败',
-            error instanceof Error ? error.message : String(error),
-          ));
-          return;
+        loadingCard.replaceWith(createInfoGroup([
+          ['接入状态', module.valid ? '声明有效' : '不可用'],
+          ['模块 API 版本', String(module.apiVersion || '—')],
+          ['依赖及分组能力', module.effectiveCapabilities.join(', ') || '—'],
+        ]));
+        for (const message of module.errors) detailContent.appendChild(createWarningCard('注册失败', message));
+        if (module.valid && module.provides?.status?.methods?.includes('get')) {
+          await loadModuleStatus(module, requestId);
         }
         if (requestId !== detailRequestId || selectedModule !== module) return;
-
-        const appendWarnings = () => {
-          if (!Array.isArray(info.warnings)) return;
-          info.warnings.forEach(warning => {
-            if (typeof warning === 'string' && warning) {
-              const title = info.compatibility === 'module_newer'
-                ? '模块 API 版本较新'
-                : '模块警告';
-              detailContent.appendChild(createWarningCard(title, warning));
-            }
-          });
-        };
-
-        if (info.skipped === true || info.compatibility === 'module_newer') {
-          loadingCard.replaceWith(createInfoGroup([
-            ['接入状态', '已跳过（模块 API 版本较高）'],
-            ['模块 API 版本', String(info.moduleApiVersion ?? '—')],
-            ]));
-          appendWarnings();
-          return;
-        }
-
-        const infoResult = info.result && typeof info.result === 'object' && !Array.isArray(info.result)
-          ? info.result
-          : {};
-        const capabilities = Array.isArray(infoResult.capabilities) ? infoResult.capabilities : [];
-        const apiGroup = createInfoGroup([
-          ['接入状态', '已接入'],
-          ['模块 API 版本', String(info.moduleApiVersion ?? '—')],
-          ['能力', capabilities.length ? capabilities.join(', ') : '—'],
-        ]);
-        loadingCard.replaceWith(apiGroup);
-        appendWarnings();
-
-        await loadModuleStatus(module, requestId);
         renderDetailProvides(module);
         renderDetailMoreInfo(module);
       }
@@ -3587,7 +4490,7 @@
         addGroupTitle(detailContent, '模块状态');
         let response;
         try {
-          response = await callModuleApi(module.id, 'status');
+          response = await callApi('status.get ' + shellQuote(module.id));
         } catch (error) {
           if (requestId !== detailRequestId || selectedModule !== module) return;
           detailContent.appendChild(createStateCard(
@@ -3598,42 +4501,12 @@
         }
         if (requestId !== detailRequestId || selectedModule !== module) return;
         const rows = [];
-        flattenStatus(response.result, '', rows);
+        flattenStatus(response.data, '', rows);
         if (!rows.length) {
           detailContent.appendChild(createStateCard('没有状态数据', '模块 API 没有返回可显示的状态字段。'));
           return;
         }
         detailContent.appendChild(createInfoGroup(rows));
-      }
-
-      async function loadModuleActions(module, requestId) {
-        if (requestId !== detailRequestId || selectedModule !== module) return;
-        addGroupTitle(detailContent, '动作');
-        let response;
-        try {
-          response = await callModuleApi(module.id, 'actions');
-        } catch (error) {
-          if (requestId !== detailRequestId || selectedModule !== module) return;
-          detailContent.appendChild(createStateCard(
-            '动作读取失败',
-            error instanceof Error ? error.message : String(error),
-          ));
-          return;
-        }
-        if (requestId !== detailRequestId || selectedModule !== module) return;
-        const actions = Array.isArray(response.result) ? response.result : [];
-        if (!actions.length) {
-          detailContent.appendChild(createStateCard('暂无可用动作', '模块当前没有声明动作。'));
-          return;
-        }
-        const rows = actions.map(action => {
-          const item = action && typeof action === 'object' ? action : {};
-          const title = item.title || item.id || '未命名动作';
-          const summary = item.summary || item.description || (item.reboot_required ? '需要重启' : '');
-          return [String(title), summary ? String(summary) : '—'];
-        });
-        detailContent.appendChild(createInfoGroup(rows));
-        detailContent.appendChild(textElement('p', 'footnote', '动作执行将在后续步骤接入。'));
       }
 
       function renderModules(data) {
@@ -3674,10 +4547,11 @@
         summary.textContent = '正在读取模块列表…';
         showState('loading');
         try {
-          const [modules, info] = await Promise.all([
-            callHub('modules.list'),
-            callHub('system.info').catch(() => null),
-          ]);
+          const snapshot = await readDashboard();
+          const modules = snapshot['modules.list'];
+          const info = snapshot['system.info'];
+          renderGroups(snapshot['groups.list']);
+          renderDiagnostics(snapshot['zygisk.status'], snapshot['zygisk.plan']);
           if (modules && modules.hubApiVersion !== undefined) {
             const version = Number(modules.hubApiVersion);
             if (Number.isFinite(version)) hubApiVersion = version;
@@ -3721,12 +4595,8 @@
           if (event.key === 'Escape') closeMenuOverflow();
         });
       }
-      menuHostButtons.forEach(button => {
-        button.addEventListener('click', () => openMenuHost(button.dataset.menuHost));
-      });
-      loadMirrorPreference();
+      checkUpdatesButton.addEventListener('click', () => { void checkForUpdates({manual: true}); });
       updateCancelButton.addEventListener('click', closeUpdateSheet);
-      updateConfirmButton.addEventListener('click', () => { void confirmUpdate(); });
       updateBackdrop.addEventListener('click', event => {
         if (event.target === updateBackdrop) closeUpdateSheet();
       });

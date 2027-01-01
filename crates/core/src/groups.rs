@@ -32,34 +32,44 @@ pub struct CapabilityCatalog {
     pub capabilities: Vec<CapabilityInfo>,
 }
 
-const TEE_GROUP_JSON: &str = include_str!("../../../spec/groups/tee.json");
-const HIDE_GROUP_JSON: &str = include_str!("../../../spec/groups/hide.json");
-const STORAGE_GROUP_JSON: &str = include_str!("../../../spec/groups/storage.json");
-const TEE_CAPABILITIES_JSON: &str = include_str!("../../../spec/capabilities.tee.json");
+include!(concat!(env!("OUT_DIR"), "/spec.rs"));
 
 pub fn builtin_groups() -> Result<Vec<Group>, ApiError> {
-    let tee: Group = serde_json::from_str(TEE_GROUP_JSON)
-        .map_err(|error| ApiError::new("group_invalid", error.to_string()))?;
-    let hide: Group = serde_json::from_str(HIDE_GROUP_JSON)
-        .map_err(|error| ApiError::new("group_invalid", error.to_string()))?;
-    let storage: Group = serde_json::from_str(STORAGE_GROUP_JSON)
-        .map_err(|error| ApiError::new("group_invalid", error.to_string()))?;
-    Ok(vec![hide, storage, tee])
+    let mut groups = GROUPS
+        .iter()
+        .map(|text| serde_json::from_str::<Group>(text))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| ApiError::new("group_invalid", e.to_string()))?;
+    groups.sort_by_key(|g| g.order);
+    Ok(groups)
 }
 
+pub fn builtin_catalogs() -> Result<Vec<CapabilityCatalog>, ApiError> {
+    CATALOGS
+        .iter()
+        .map(|text| serde_json::from_str(text))
+        .collect::<Result<_, _>>()
+        .map_err(|e| ApiError::new("capability_invalid", e.to_string()))
+}
+
+// Keep the v1 no-argument default in spec, independent of file order.
+pub const DEFAULT_DOMAIN: &str = include_str!("../../../spec/default-domain");
+
 pub fn builtin_capabilities() -> Result<CapabilityCatalog, ApiError> {
-    serde_json::from_str(TEE_CAPABILITIES_JSON)
-        .map_err(|error| ApiError::new("capability_invalid", error.to_string()))
+    builtin_catalogs()?
+        .into_iter()
+        .find(|c| c.domain == DEFAULT_DOMAIN.trim())
+        .ok_or_else(|| ApiError::new("capability_domain_unknown", "missing default domain"))
 }
 
 pub fn group_map(groups: &[Group]) -> HashMap<String, Group> {
-    groups
-        .iter()
-        .map(|group| (group.id.clone(), group.clone()))
-        .collect()
+    groups.iter().map(|group| (group.id.clone(), group.clone())).collect()
 }
 
-pub fn expand_group_capabilities(groups: &[String], definitions: &HashMap<String, Group>) -> (Vec<String>, Vec<String>) {
+pub fn expand_group_capabilities(
+    groups: &[String],
+    definitions: &HashMap<String, Group>,
+) -> (Vec<String>, Vec<String>) {
     let mut capabilities = Vec::new();
     let mut warnings = Vec::new();
     for group_id in groups {

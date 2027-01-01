@@ -1,18 +1,25 @@
 use crate::contract::ApiError;
 use crate::groups::{add_unique, builtin_groups, expand_group_capabilities, group_map, Group};
-use crate::manifest::{read_module_manifest, Manifest, Provider};
+use crate::manifest::{module_file, read_module_manifest, Manifest, Provider};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const API_VERSION: u32 = 1;
+pub use crate::contract::API_VERSION;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ModuleRecord {
     pub id: String,
     pub name: String,
+    pub directory: String,
+    pub author: String,
+    pub description: String,
+    pub enabled: bool,
+    pub has_web_ui: bool,
+    pub pending_update: bool,
+    pub api_version: u32,
     pub version: String,
     pub version_code: u64,
     pub groups: Vec<String>,
@@ -57,6 +64,11 @@ pub struct ProviderCandidate {
     pub class: Option<String>,
     pub binder_service: Option<String>,
     pub available: bool,
+    pub module_only: bool,
+    #[serde(skip)]
+    pub(crate) allowed_callers: Option<Vec<String>>,
+    pub queries: Vec<String>,
+    pub tasks: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -70,6 +82,8 @@ pub struct ProviderSelection {
 pub struct Registry {
     pub modules: Vec<ModuleRecord>,
     pub groups: Vec<Group>,
+    pub installed_count: usize,
+    pub dependencies: crate::dependencies::Graph,
 }
 
 pub fn module_props(module_dir: &Path) -> HashMap<String, String> {
@@ -87,10 +101,7 @@ pub fn module_props(module_dir: &Path) -> HashMap<String, String> {
 }
 
 fn entry_path(provider: &Provider) -> String {
-    provider
-        .entry
-        .clone()
-        .unwrap_or_else(|| "bin/chiribana-provider".to_string())
+    provider.entry.clone().unwrap_or_else(|| "bin/chiribana-provider".to_string())
 }
 
 impl Registry {
@@ -113,6 +124,7 @@ impl Registry {
             .collect();
         dirs.sort();
 
+        let installed_count = dirs.iter().filter(|dir| dir.join("module.prop").is_file()).count();
         for dir in dirs {
             if !dir.join("chiribana.json").is_file()
                 && !dir.join("bin").join("chiribana.json").is_file()
@@ -120,10 +132,17 @@ impl Registry {
                 continue;
             }
             let props = module_props(&dir);
-            let id_from_dir = dir.file_name().and_then(|value| value.to_str()).unwrap_or("").to_string();
+            let id_from_dir =
+                dir.file_name().and_then(|value| value.to_str()).unwrap_or("").to_string();
+            let enabled = !dir.join("disable").exists() && !dir.join("remove").exists();
+            let pending_update = dir.join("update").exists();
+            let has_web_ui = dir.join("webroot/index.html").is_file();
+            let author = props.get("author").cloned().unwrap_or_default();
+            let description = props.get("description").cloned().unwrap_or_default();
             match read_module_manifest(&dir) {
                 Ok(manifest) => {
-                    let errors = Vec::new();
+                    let errors =
+                        if enabled { Vec::new() } else { vec!["module_disabled".to_string()] };
                     let mut warnings = Vec::new();
                     let (group_caps, group_warnings) =
                         expand_group_capabilities(&manifest.groups, &definitions);
@@ -140,6 +159,13 @@ impl Registry {
                     effective.dedup();
                     let optional_capabilities = manifest.optional_requires.clone();
                     let record = ModuleRecord {
+                        directory: id_from_dir,
+                        author,
+                        description,
+                        enabled,
+                        has_web_ui,
+                        pending_update,
+                        api_version: manifest.api,
                         id: manifest.id.clone(),
                         name: if manifest.name.is_empty() {
                             props.get("name").cloned().unwrap_or_else(|| manifest.id.clone())
@@ -164,7 +190,7 @@ impl Registry {
                         optional_requires: manifest.optional_requires.clone(),
                         conflicts: manifest.conflicts.clone(),
                         provides: manifest.provides.clone(),
-                        valid: true,
+                        valid: enabled,
                         errors,
                         warnings,
                         effective_capabilities: effective,
@@ -179,6 +205,13 @@ impl Registry {
                     let warnings = Vec::new();
                     let id = id_from_dir;
                     modules.push(ModuleRecord {
+                        directory: id.clone(),
+                        author,
+                        description,
+                        enabled,
+                        has_web_ui,
+                        pending_update,
+                        api_version: 0,
                         id: id.clone(),
                         name: props.get("name").cloned().unwrap_or_else(|| id.clone()),
                         version: props.get("version").cloned().unwrap_or_default(),
@@ -205,33 +238,40 @@ impl Registry {
                             version_code: 0,
                             groups: Vec::new(),
                             requires: Vec::new(),
+                            imports: None,
                             optional_requires: Vec::new(),
                             conflicts: Vec::new(),
                             hooks: Vec::new(),
                             provides: HashMap::new(),
                             events: Default::default(),
                             capability_catalog: None,
+                            zygisk: None,
                         },
                     });
                 }
             }
         }
 
-        // Hard dependencies are checked after all manifests are known.
-        let all_capabilities: HashSet<String> = modules
-            .iter()
-            .flat_map(|module| module.manifest.provides.keys().cloned())
-            .collect();
+        let mut ids = HashSet::new();
+        let duplicates: HashSet<_> =
+            modules.iter().filter(|m| !ids.insert(m.id.clone())).map(|m| m.id.clone()).collect();
+        for m in &mut modules {
+            if duplicates.contains(&m.id) {
+                m.valid = false;
+                m.errors.push(format!("duplicate_module_id: {}", m.id));
+            }
+        }
         let provider_modules: HashMap<String, Vec<String>> = {
             let mut map: HashMap<String, Vec<String>> = HashMap::new();
-            for module in &modules {
+            for module in modules.iter().filter(|m| m.valid) {
                 for capability in module.manifest.provides.keys() {
                     map.entry(capability.clone()).or_default().push(module.id.clone());
                 }
             }
             map
         };
-        let module_ids: HashSet<String> = modules.iter().map(|module| module.id.clone()).collect();
+        let module_ids: HashSet<String> =
+            modules.iter().filter(|m| m.valid).map(|module| module.id.clone()).collect();
         for module in &mut modules {
             for conflict in &module.conflicts {
                 let provider_conflict = provider_modules
@@ -239,28 +279,14 @@ impl Registry {
                     .is_some_and(|ids| ids.iter().any(|id| id != &module.id));
                 let module_conflict = conflict != &module.id && module_ids.contains(conflict);
                 if provider_conflict || module_conflict {
-                    module
-                        .errors
-                        .push(format!("conflict_detected: {conflict}"));
+                    module.errors.push(format!("conflict_detected: {conflict}"));
                     module.valid = false;
-                }
-            }
-            for capability in &module.requires {
-                if !all_capabilities.contains(capability) {
-                    module
-                        .errors
-                        .push(format!("dependency_missing: {capability}"));
-                    module.valid = false;
-                }
-            }
-            for capability in &module.optional_requires {
-                if !all_capabilities.contains(capability) {
-                    module.warnings.push(format!("optional_dependency_missing: {capability}"));
                 }
             }
         }
 
-        Ok(Self { modules, groups })
+        let dependencies = crate::dependencies::build(&mut modules)?;
+        Ok(Self { modules, groups, installed_count, dependencies })
     }
 
     pub fn module(&self, id: &str) -> Option<&ModuleRecord> {
@@ -276,7 +302,7 @@ impl Registry {
             let members = self
                 .modules
                 .iter()
-                .filter(|module| module.groups.iter().any(|value| value == id))
+                .filter(|module| module.valid && module.groups.iter().any(|value| value == id))
                 .map(|module| module.id.clone())
                 .collect();
             GroupInfo {
@@ -292,10 +318,7 @@ impl Registry {
     }
 
     pub fn group_infos(&self) -> Vec<GroupInfo> {
-        self.groups
-            .iter()
-            .map(|group| self.group(&group.id).expect("group exists"))
-            .collect()
+        self.groups.iter().map(|group| self.group(&group.id).expect("group exists")).collect()
     }
 
     pub fn candidates(&self, capability: &str) -> Vec<ProviderCandidate> {
@@ -307,52 +330,125 @@ impl Registry {
             let Some(provider) = module.manifest.provides.get(capability) else {
                 continue;
             };
-            let entry = entry_path(provider);
-            let available = if provider.transport.as_deref() == Some("app_process") {
-                provider
-                    .class
-                    .as_deref()
-                    .is_some_and(|class| !class.is_empty())
-                    && provider
-                        .classpath
-                        .as_deref()
-                        .is_some_and(|classpath| module.dir.join(classpath).is_file())
-            } else {
-                module.dir.join(&entry).is_file()
-            };
-            result.push(ProviderCandidate {
-                module: module.id.clone(),
-                capability: capability.to_string(),
-                priority: provider.priority,
-                methods: provider.methods.clone(),
-                entry,
-                version: provider.version.clone(),
-                description: provider.description.clone(),
-                transport: provider.transport.clone().unwrap_or_else(|| "exec".to_string()),
-                classpath: provider.classpath.clone(),
-                class: provider.class.clone(),
-                binder_service: provider.binder_service.clone(),
-                available,
-            });
+            result.push(Self::candidate(module, capability, provider));
         }
         result.sort_by(|left, right| {
-            right
-                .priority
-                .cmp(&left.priority)
-                .then_with(|| left.module.cmp(&right.module))
+            right.priority.cmp(&left.priority).then_with(|| left.module.cmp(&right.module))
         });
         result
     }
 
+    /// Enumerate declarations once, preserving the per-capability selection order.
+    pub fn all_candidates(&self) -> Vec<ProviderCandidate> {
+        let mut result = Vec::new();
+        for module in self.modules.iter().filter(|m| m.valid) {
+            for (cap, provider) in &module.manifest.provides {
+                result.push(Self::candidate(module, cap, provider));
+            }
+        }
+        result.sort_by(|a, b| {
+            a.capability
+                .cmp(&b.capability)
+                .then_with(|| b.priority.cmp(&a.priority))
+                .then_with(|| a.module.cmp(&b.module))
+        });
+        result
+    }
+    fn candidate(
+        module: &ModuleRecord,
+        capability: &str,
+        provider: &Provider,
+    ) -> ProviderCandidate {
+        let entry = entry_path(provider);
+        let available = if provider.transport.as_deref() == Some("app_process") {
+            provider.class.as_deref().is_some_and(|class| !class.is_empty())
+                && provider
+                    .classpath
+                    .as_deref()
+                    .is_some_and(|classpath| module_file(&module.dir, classpath).is_some())
+        } else {
+            module_file(&module.dir, &entry).is_some()
+        };
+        ProviderCandidate {
+            module: module.id.clone(),
+            capability: capability.to_string(),
+            priority: provider.priority,
+            methods: provider.methods.clone(),
+            entry,
+            version: provider.version.clone(),
+            description: provider.description.clone(),
+            transport: provider.transport.clone().unwrap_or_else(|| "exec".to_string()),
+            classpath: provider.classpath.clone(),
+            class: provider.class.clone(),
+            binder_service: provider.binder_service.clone(),
+            available,
+            module_only: provider.module_only,
+            allowed_callers: provider.allowed_callers.clone(),
+            queries: provider.queries.clone(),
+            tasks: provider.tasks.clone(),
+        }
+    }
     pub fn select_provider(&self, capability: &str) -> Result<Option<ProviderSelection>, ApiError> {
-        let candidates = self.candidates(capability);
+        self.select_method(capability, None)
+    }
+
+    pub fn select_method(
+        &self,
+        capability: &str,
+        method: Option<&str>,
+    ) -> Result<Option<ProviderSelection>, ApiError> {
+        self.select_filtered(capability, method, None, None, None)
+    }
+    pub(crate) fn select_filtered(
+        &self,
+        capability: &str,
+        method: Option<&str>,
+        caller: Option<&str>,
+        grant: Option<&crate::governance::Import>,
+        explicit: Option<&semver::VersionReq>,
+    ) -> Result<Option<ProviderSelection>, ApiError> {
+        let constraint = grant
+            .and_then(|rule| rule.version.as_deref())
+            .map(crate::governance::requirement)
+            .transpose()?;
+        let mut candidates = self.candidates(capability);
+        candidates.retain(|c| !c.module_only);
+        if let Some(method) = method {
+            if !candidates.is_empty() {
+                candidates
+                    .retain(|c| c.methods.is_empty() || c.methods.iter().any(|m| m == method));
+                if candidates.is_empty() {
+                    return Err(ApiError::new(
+                        "method_not_allowed",
+                        format!("no provider exposes {capability}.{method}"),
+                    ));
+                }
+            }
+        }
         if candidates.is_empty() {
             return Ok(None);
         }
-        let available: Vec<&ProviderCandidate> = candidates
-            .iter()
-            .filter(|candidate| candidate.available)
-            .collect();
+        candidates.retain(|p| crate::governance::supports(&p.methods, grant));
+        if candidates.is_empty() {
+            return Err(ApiError::new(
+                "method_not_allowed",
+                "provider does not expose all imported methods",
+            ));
+        }
+        candidates.retain(|p| crate::governance::permits(p.allowed_callers.as_deref(), caller));
+        if candidates.is_empty() {
+            return Err(ApiError::new("capability_denied", "provider does not accept this caller"));
+        }
+        candidates.retain(|p| {
+            [constraint.as_ref(), explicit]
+                .into_iter()
+                .all(|req| crate::governance::matches_version(&p.version, req))
+        });
+        if candidates.is_empty() {
+            return Err(ApiError::new("version_mismatch", "no compatible provider version"));
+        }
+        let available: Vec<&ProviderCandidate> =
+            candidates.iter().filter(|candidate| candidate.available).collect();
         if available.is_empty() {
             return Err(ApiError::new(
                 "capability_unavailable",
@@ -360,10 +456,8 @@ impl Registry {
             ));
         }
         let top_priority = available[0].priority;
-        let top: Vec<&ProviderCandidate> = available
-            .into_iter()
-            .filter(|candidate| candidate.priority == top_priority)
-            .collect();
+        let top: Vec<&ProviderCandidate> =
+            available.into_iter().filter(|candidate| candidate.priority == top_priority).collect();
         if top.len() > 1 {
             return Err(ApiError::new(
                 "ambiguous_provider",
@@ -375,11 +469,7 @@ impl Registry {
             .module(&provider.module)
             .ok_or_else(|| ApiError::new("provider_not_found", "provider module disappeared"))?;
         let entry_path = module.dir.join(&provider.entry);
-        Ok(Some(ProviderSelection {
-            provider,
-            entry_path,
-            module_dir: module.dir.clone(),
-        }))
+        Ok(Some(ProviderSelection { provider, entry_path, module_dir: module.dir.clone() }))
     }
 }
 
@@ -389,10 +479,7 @@ mod tests {
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn temp_root(name: &str) -> PathBuf {
-        let nonce = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let path = std::env::temp_dir().join(format!("chiribana-test-{name}-{nonce}"));
         fs::create_dir_all(&path).unwrap();
         path
@@ -401,7 +488,11 @@ mod tests {
     fn write_module(root: &Path, id: &str, manifest: &str, provider: bool) {
         let dir = root.join(id);
         fs::create_dir_all(dir.join("bin")).unwrap();
-        fs::write(dir.join("module.prop"), format!("id={id}\nname={id}\nversion=1\nversionCode=1\n")).unwrap();
+        fs::write(
+            dir.join("module.prop"),
+            format!("id={id}\nname={id}\nversion=1\nversionCode=1\n"),
+        )
+        .unwrap();
         fs::write(dir.join("chiribana.json"), manifest).unwrap();
         if provider {
             fs::write(dir.join("bin").join("chiribana-provider"), "#!/bin/sh\n").unwrap();

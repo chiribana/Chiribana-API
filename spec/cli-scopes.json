@@ -1,0 +1,13 @@
+{
+  "access": ["system.info", "capabilities.list", "debug.group"],
+  "internal": ["tasks.worker", "tasks.progress"],
+  "service": ["services.health", "services.start", "services.stop", "services.reload", "services.restart"],
+  "component": [
+    "config.schema", "config.values", "config.set", "config.apply", "config.applied", "config.restoreDefaults",
+    "menu.get", "apps.list", "apps.detail", "status.get", "logs.read", "logs.clear",
+    "backup.export", "backup.restore", "update.check"
+  ],
+  "events": ["events.poll", "events.emit", "events.dispatchAsync", "events.dispatch"],
+  "routing": ["providers.query", "provider.call", "capability.resolve", "capability.call"],
+  "extension": ["hooks.list", "hooks.invoke", "zygisk.status", "zygisk.list", "zygisk.plan"]
+}

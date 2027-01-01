@@ -1,0 +1,81 @@
+{
+  "api": 1,
+  "domain": "common",
+  "capabilities": [
+    {
+      "id": "status",
+      "methods": [
+        "get"
+      ]
+    },
+    {
+      "id": "settings",
+      "methods": [
+        "values",
+        "set",
+        "apply",
+        "applied",
+        "restoreDefaults"
+      ]
+    },
+    {
+      "id": "apps",
+      "methods": [
+        "list",
+        "detail",
+        "set"
+      ]
+    },
+    {
+      "id": "logs",
+      "methods": [
+        "read",
+        "clear"
+      ]
+    },
+    {
+      "id": "backup",
+      "methods": [
+        "export",
+        "restore",
+        "import"
+      ]
+    },
+    {
+      "id": "update",
+      "methods": [
+        "check",
+        "preflight"
+      ]
+    },
+    {
+      "id": "events",
+      "methods": [
+        "accept",
+        "poll"
+      ]
+    },
+    {
+      "id": "runtime",
+      "methods": [
+        "status"
+      ]
+    },
+    {
+      "id": "metrics",
+      "methods": [
+        "get"
+      ]
+    },
+    {
+      "id": "service",
+      "methods": [
+        "health",
+        "start",
+        "stop",
+        "restart",
+        "reload"
+      ]
+    }
+  ]
+}

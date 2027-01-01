@@ -16,6 +16,8 @@ chiribana-api <command> [arguments...]
 
 ## 返回格式
 
+[公共管理 SDK 返回类型](RESPONSES.md)介绍两套 SDK 的类型化入口、错误解析和局部失败处理。CLI 返回结构沿用 API v1。
+
 成功：
 
 ```json
@@ -54,8 +56,8 @@ chiribana-api system.info
 ```json
 {
   "name": "Chiribana API",
-  "version": "v0.1",
-  "versionCode": 1,
+  "version": "v0.2.1",
+  "versionCode": 3,
   "apiVersion": 1,
   "root": true
 }
@@ -211,7 +213,7 @@ provider 成功响应可以携带 `events`，由 API Core 校验 `events.emits` 
 ### capability.resolve
 
 ```sh
-chiribana-api capability.resolve <capability>
+chiribana-api capability.resolve <capability> [method]
 ```
 
 返回候选 provider 和选中的 provider：
@@ -240,7 +242,7 @@ chiribana-api capability.resolve <capability>
 }
 ```
 
-没有 provider 时 `selected` 为 `null`；多个相同优先级 provider 可能返回 `ambiguous`。provider 的 `version` 和 `description` 会出现在 `providers` 与 `selected` 字段中。
+没有 provider 时 `selected` 为 `null`；可用候选最高优先级相同时返回 `ambiguous_provider`。provider 的 `version` 和 `description` 会出现在 `providers` 与 `selected` 字段中。
 
 ### capability.call
 
@@ -284,6 +286,7 @@ chiribana-api menu.get <group> [page]
 <module>:home
 <module>:settings
 <module>:apps
+<module>:storage
 <module>:logs
 <module>:backup
 <module>:update
@@ -315,7 +318,7 @@ chiribana-api logs.read <module> [args...]
 chiribana-api logs.clear <module>
 ```
 
-调用模块的 `logs.read` / `logs.clear` provider。
+调用模块的 `logs.read` / `logs.clear` provider。独立的 storage.info/get/put/remove、logs.append/query/export/tail/search 和 backup.create/verify/preview/apply 见[存储、日志与设置备份](DATA.md)。
 
 ### 备份与恢复
 
@@ -334,13 +337,18 @@ chiribana-api update.check <module>
 
 调用模块的 `update.check` provider。更新检查结果由模块自己决定，API 不写死远程地址。
 
+## 管理组件
+
+[服务、配置、任务与事件](CENTERS.md) 提供清单示例、命令、状态转换、重试与故障恢复说明。
+
 ## 事件命令
 
 ```sh
 chiribana-api events.emit <module> <event> [json-payload]
 chiribana-api events.poll <module> [args...]
-chiribana-api events.queue [since]
-chiribana-api events.dispatch
+chiribana-api events.queue [since] [event|*] [pending|delivered|confirmed|dead]
+chiribana-api events.dispatch [event]
+chiribana-api events.dispatchAsync [event]
 ```
 
 - `events.emit` 只允许模块发送 manifest 中 `events.emits` 声明的事件。
@@ -370,6 +378,7 @@ chiribana-api debug.group <group>
 ```text
 CHIRIBANA_API_DIR       API 模块目录
 CHIRIBANA_MODULES_DIR   KernelSU 模块目录，默认 /data/adb/modules
+CHIRIBANA_STATE_DIR     状态目录，默认 /data/adb/chiribana
 CHIRIBANA_EVENTS_FILE   事件存储文件
 CHIRIBANA_CALLER        capability.call 的调用模块 ID
 ```
@@ -382,9 +391,22 @@ CHIRIBANA_CALLER        capability.call 的调用模块 ID
 modules.list / modules.get
 groups.list / groups.get
 config.*
+services.*
+dashboard.*
+permissions.audit / permissions.check
+versions.resolve / dependencies.graph
+contracts.list / contracts.check / governance.report
+metrics.*
+scheduler.*
+providers.*
+zygisk.*
+hooks.*
+diagnostics.summary
+tasks.*
 menu.get
 apps.*
 status.get
+storage.*
 logs.*
 backup.*
 update.check
@@ -397,7 +419,7 @@ capability.resolve / capability.call
 
 ```text
 system.info
-capabilities.list
+capabilities.list（内置域）
 debug.group
 ```
 
@@ -466,3 +488,60 @@ priority
 version
 methods
 ```
+
+## 路由与批量查询
+
+`capabilities.list common` 列出通用契约。内置定义从 spec 下的 capabilities.*.json 和 groups/*.json 编译生成，spec/default-domain 保留 v1 无参数默认域。自定义目录的 authority 与方法需要与提供该目录的模块一致，同域目录重复时返回 ambiguous_catalog。
+
+`capability.resolve <capability> [method]` 与 `capability.call` 按方法筛选，再按可用性和优先级路由。未声明 methods 的旧 provider 仍接受任意方法。provider 可设置 `moduleOnly: true`，只参与明确指定模块的调用，不能满足全局 requires。`providers.health` 保留这些候选，available 仅表示入口可用。目录内的 entry、classpath、capabilityCatalog 需为相对路径，解析链接后也必须留在模块内。
+
+```json
+{
+  "provides": {
+    "status": {
+      "entry": "bin/chiribana-provider",
+      "methods": ["get"],
+      "queries": ["get"],
+      "moduleOnly": true
+    }
+  }
+}
+```
+
+```sh
+chiribana-api status.get example_module
+chiribana-api providers.query '[{"module":"example_module","capability":"status","method":"get"}]'
+```
+
+批量入口需要 root。请求是 1 到 16 项的 JSON 数组，只接受 module、capability、method。API 先检查全部模块和 queries 声明，任何未授权项都会拒绝整批。各方法必须显式列在 methods 中且接受零参数。随后按输入顺序逐个调用，results 中每项有独立的 ok、data 或 error。超时按各 provider 分别计算。queries 是模块作者对查询语义的承诺，进程自身仍有写入能力。禁止把写操作登记为查询。
+
+公共方法约定如下。
+
+| 方法 | 语义 |
+| --- | --- |
+| status.get | 返回模块状态对象，字段由实现定义，不含密钥材料 |
+| metrics.get | 返回含 stats 对象的统计结果 |
+| service.reload | 显式请求重新加载服务，允许产生服务事件 |
+| backup.restore | 由指定模块验证并恢复其自己的备份格式 |
+
+Rust SDK 的 `call_api_data(caller, capability, method, args)` 验证 API v1、ok、调用回执和目标方法后只取一次内层 data。CLI 返回结构保持不变。调用者 ID 由环境传递，只适合作为受信模块之间的声明检查，无法隔离具有 root 权限的进程。
+
+## 注册与事件一致性
+
+modules.list 增加 installedCount 和目录、作者、描述、启用、待更新及 WebUI 标记。目录带 disable 或 remove、ID 重复、依赖链失效的模块不参与路由。解析失败的记录仍可供诊断。
+
+事件文件采用旁路锁和同目录临时文件原子替换。单次 provider 返回的事件先整批校验再保存。幂等键限 128 字节，每批最多 64 条。派发时释放写锁，按序号将结果合并回最新队列。并发 dispatch、ack 或 retry 遇到进行中的派发会收到 event_dispatch_busy。队列最多保留 256 条，只淘汰已确认记录。没有可淘汰项时写入返回 event_queue_full。
+
+Zygisk 命令和字段见 [Zygisk 说明](ZYGISK.md)。
+
+服务依赖使用 services.plan，统一诊断使用 diagnostics.summary，带旧值冲突检测的编辑使用 config.snapshot 和 config.commit。参数、示例及 SDK 方法见[管理组件](CENTERS.md)。
+
+## 聚合读取、性能与计划
+
+[调用统计和诊断计划](PERFORMANCE.md)说明 dashboard.snapshot、dashboard.runtime、metrics.* 与 scheduler.* 的调用约定、保留范围和调度条件。以上命令均要求 root。读取模块自定义的能力目录也需要 root。
+
+## 模块治理
+
+[公共管理命令注册](COMMANDS.md)说明如何使用 commands.list 查询当前注册表，含参数类型、默认值和两套 SDK 的公开名称。
+
+[治理约定](GOVERNANCE.md)包含权限边界、版本范围、必需依赖环处理、方法参数及返回值校验。CHIRIBANA_CALLER 无法认证 root 进程身份。[命令速查](GOVERNANCE-REFERENCE.md)列出对应的 Rust 和 Kotlin SDK 方法。

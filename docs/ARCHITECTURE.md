@@ -1,7 +1,7 @@
 # Chiribana API 架构
 
 > API 协议版本：1  
-> 模块版本：v0.1
+> 模块版本见 [module.prop](../module.prop)，与协议号和管理 SDK 版本分别维护。
 
 Chiribana API 是 KernelSU 模块的通用能力与事件 API。它解决的是模块之间重复实现公共能力的问题：模块声明自己提供的能力，API 负责发现、解析、路由和记录，客户端只读取 API 的公共结果。
 

@@ -1,0 +1,10 @@
+[
+  {"command":"permissions.audit","args":[],"description":"列出声明的权限、授权范围和兼容性警告"},
+  {"command":"permissions.check","args":["caller","capability","method"],"description":"按真实路由检查调用方能否使用此方法"},
+  {"command":"versions.resolve","args":["capability","method","range"],"description":"在满足版本范围的可用提供者中按优先级选择"},
+  {"command":"dependencies.graph","args":[],"description":"查看必需与可选依赖、阻断原因和环路"},
+  {"command":"contracts.list","args":[],"description":"查看方法契约、废弃标记和覆盖数"},
+  {"command":"contracts.diff","args":["baseline"],"description":"比较历史治理报告与当前接口声明，标出兼容性风险"},
+  {"command":"contracts.check","args":["module","capability","method","sample"],"description":"离线验证参数和返回值，支持仅返回值契约"},
+  {"command":"governance.report","args":[],"description":"一次读取权限、依赖和契约报告"}
+]

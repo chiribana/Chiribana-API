@@ -1,0 +1,645 @@
+[
+  {
+    "command": "permissions.audit",
+    "handler": "chiribana_core::governance::audit",
+    "registry": true,
+    "args": [],
+    "rust": "permissions_audit",
+    "kotlin": "permissionsAudit",
+    "description": "列出声明的权限、授权范围和兼容性警告",
+    "governance": true
+  },
+  {
+    "command": "permissions.check",
+    "handler": "chiribana_core::governance::check",
+    "registry": true,
+    "args": [{"name": "caller", "type": "text"}, {"name": "capability", "type": "text"}, {"name": "method", "type": "text"}],
+    "rust": "permissions_check",
+    "kotlin": "permissionsCheck",
+    "description": "按真实路由检查调用方能否使用此方法",
+    "governance": true
+  },
+  {
+    "command": "versions.resolve",
+    "handler": "management::versions_resolve",
+    "registry": true,
+    "args": [{"name": "capability", "type": "text"}, {"name": "method", "type": "text"}, {"name": "range", "type": "text"}],
+    "rust": "versions_resolve",
+    "kotlin": "versionsResolve",
+    "description": "在满足版本范围的可用提供者中按优先级选择",
+    "governance": true
+  },
+  {
+    "command": "dependencies.graph",
+    "handler": "chiribana_core::dependencies::report",
+    "registry": true,
+    "args": [],
+    "rust": "dependencies_graph",
+    "kotlin": "dependenciesGraph",
+    "description": "查看必需与可选依赖、阻断原因和环路",
+    "governance": true
+  },
+  {
+    "command": "contracts.list",
+    "handler": "chiribana_core::contracts::list",
+    "registry": true,
+    "args": [],
+    "rust": "contracts_list",
+    "kotlin": "contractsList",
+    "description": "查看方法契约、废弃标记和覆盖数",
+    "governance": true
+  },
+  {
+    "command": "contracts.diff",
+    "handler": "chiribana_core::contracts::diff",
+    "registry": true,
+    "args": [{"name": "baseline", "type": "document", "nonempty": true}],
+    "rust": "contracts_diff",
+    "kotlin": "contractsDiff",
+    "description": "比较历史治理报告与当前接口声明，标出兼容性风险",
+    "governance": true
+  },
+  {
+    "command": "contracts.check",
+    "handler": "chiribana_core::contracts::check",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "capability", "type": "text"}, {"name": "method", "type": "text"}, {"name": "sample", "type": "document", "nonempty": true}],
+    "rust": "contracts_check",
+    "kotlin": "contractsCheck",
+    "description": "离线验证参数和返回值，支持仅返回值契约",
+    "governance": true
+  },
+  {
+    "command": "governance.report",
+    "handler": "chiribana_core::governance::report",
+    "registry": true,
+    "args": [],
+    "rust": "governance_report",
+    "kotlin": "governanceReport",
+    "description": "一次读取权限、依赖和契约报告",
+    "governance": true
+  },
+  {
+    "command": "commands.list",
+    "handler": "management::catalog",
+    "registry": false,
+    "args": [],
+    "rust": "commands_list",
+    "kotlin": "commandsList",
+    "description": "列出已迁入注册表的管理命令、参数与 SDK 名称"
+  },
+  {
+    "command": "storage.info",
+    "handler": "management::storage_info",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}],
+    "rust": "storage_info",
+    "kotlin": "storageInfo",
+    "description": "查看模块存储配额与修订号"
+  },
+  {
+    "command": "storage.get",
+    "handler": "management::storage_get",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "key", "type": "raw"}],
+    "rust": "storage_get",
+    "kotlin": "storageGet",
+    "description": "读取指定键的值"
+  },
+  {
+    "command": "storage.put",
+    "handler": "management::storage_put",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "key", "type": "raw"}, {"name": "value", "type": "value"}, {"name": "revision", "type": "u64", "optional": true}],
+    "rust": "storage_put",
+    "kotlin": "storagePut",
+    "description": "写入任意 JSON 值，可按修订号检查冲突"
+  },
+  {
+    "command": "storage.remove",
+    "handler": "management::storage_remove",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "key", "type": "raw"}, {"name": "revision", "type": "u64", "optional": true}],
+    "rust": "storage_remove",
+    "kotlin": "storageRemove",
+    "description": "删除指定键，可按修订号检查冲突"
+  },
+  {
+    "command": "logs.append",
+    "handler": "chiribana_logs::append",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "level", "type": "raw"}, {"name": "message", "type": "raw"}, {"name": "fields", "type": "object", "default": {}}],
+    "rust": "log_append",
+    "kotlin": "appendLog",
+    "description": "追加结构化日志"
+  },
+  {
+    "command": "logs.query",
+    "handler": "management::log_query",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "minimum", "type": "raw", "default": "debug"}, {"name": "since", "type": "u64", "default": 0}, {"name": "limit", "type": "size", "default": 100}],
+    "rust": "log_query",
+    "kotlin": "queryLogs",
+    "description": "按级别与游标读取结构化日志"
+  },
+  {
+    "command": "logs.export",
+    "handler": "management::log_export",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "minimum", "type": "raw", "default": "debug"}, {"name": "since", "type": "u64", "default": 0}, {"name": "limit", "type": "size", "default": 100}],
+    "rust": "log_export",
+    "kotlin": "exportLogs",
+    "description": "按级别与游标导出 JSONL"
+  },
+  {
+    "command": "logs.search",
+    "handler": "chiribana_logs::search",
+    "registry": true,
+    "args": [{"name": "filter", "type": "document"}],
+    "rust": "log_search",
+    "kotlin": "searchLogs",
+    "description": "检索多个模块的本地结构化日志"
+  },
+  {
+    "command": "logs.tail",
+    "handler": "chiribana_logs::tail",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "limit", "type": "size", "default": 80}],
+    "rust": "log_tail",
+    "kotlin": "tailLogs",
+    "description": "读取模块日志末尾的若干行"
+  },
+  {
+    "command": "backup.create",
+    "handler": "chiribana_backup::create",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "keys", "type": "rest", "kotlin": "fields"}],
+    "rust": "backup_create",
+    "kotlin": "createBackup",
+    "description": "按字段创建公共设置备份"
+  },
+  {
+    "command": "backup.verify",
+    "handler": "chiribana_backup::verify",
+    "registry": false,
+    "args": [{"name": "module", "type": "text"}, {"name": "archive", "type": "document"}],
+    "rust": "backup_verify",
+    "kotlin": "verifyBackup",
+    "description": "校验备份摘要及所属模块"
+  },
+  {
+    "command": "backup.preview",
+    "handler": "chiribana_backup::preview",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "archive", "type": "document"}, {"name": "keys", "type": "rest", "kotlin": "fields"}],
+    "rust": "backup_preview",
+    "kotlin": "previewBackup",
+    "description": "预览设置恢复结果"
+  },
+  {
+    "command": "backup.apply",
+    "handler": "management::apply_backup",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "archive", "type": "document"}, {"name": "snapshot", "type": "object"}, {"name": "keys", "type": "rest", "kotlin": "fields"}],
+    "rust": "backup_apply",
+    "kotlin": "applyBackup",
+    "description": "按预览快照恢复选定字段",
+    "timeout": 180
+  },
+  {
+    "command": "dashboard.snapshot",
+    "handler": "management::dashboard_snapshot",
+    "registry": true,
+    "args": [],
+    "rust": "dashboard_snapshot",
+    "kotlin": "dashboardSnapshot",
+    "description": "聚合读取模块、分组和系统摘要"
+  },
+  {
+    "command": "dashboard.runtime",
+    "handler": "management::dashboard_runtime",
+    "registry": false,
+    "args": [],
+    "rust": "dashboard_runtime",
+    "kotlin": "dashboardRuntime",
+    "description": "聚合读取运行页数据，按分区保留错误"
+  },
+  {
+    "command": "diagnostics.summary",
+    "handler": "management::diagnostics",
+    "registry": true,
+    "args": [],
+    "rust": "diagnostics",
+    "kotlin": "diagnostics",
+    "description": "查看本地诊断摘要"
+  },
+  {
+    "command": "services.plan",
+    "handler": "management::service_plan",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw", "optional": true}],
+    "rust": "service_plan",
+    "kotlin": "servicePlan",
+    "description": "查看全部或指定模块的服务依赖计划"
+  },
+  {
+    "command": "metrics.summary",
+    "handler": "management::metrics_summary",
+    "registry": false,
+    "args": [],
+    "rust": "metrics_summary",
+    "kotlin": "metricsSummary",
+    "description": "查看调用统计"
+  },
+  {
+    "command": "metrics.trend",
+    "handler": "management::metrics_trend",
+    "registry": false,
+    "args": [],
+    "rust": "metrics_trend",
+    "kotlin": "metricsTrend",
+    "description": "按时间段查看调用趋势"
+  },
+  {
+    "command": "metrics.enable",
+    "handler": "management::metrics_enable",
+    "registry": false,
+    "args": [],
+    "rust": "metrics_enable",
+    "kotlin": "metricsEnable",
+    "description": "启用调用统计"
+  },
+  {
+    "command": "metrics.disable",
+    "handler": "management::metrics_disable",
+    "registry": false,
+    "args": [],
+    "rust": "metrics_disable",
+    "kotlin": "metricsDisable",
+    "description": "停用调用统计"
+  },
+  {
+    "command": "metrics.clear",
+    "handler": "management::metrics_clear",
+    "registry": false,
+    "args": [],
+    "rust": "clear_metrics",
+    "kotlin": "clearMetrics",
+    "description": "清除统计样本"
+  },
+  {
+    "command": "scheduler.create",
+    "handler": "chiribana_core::scheduler::create",
+    "registry": true,
+    "args": [{"name": "spec", "type": "object"}],
+    "rust": "create_schedule",
+    "kotlin": "createSchedule",
+    "description": "创建诊断计划"
+  },
+  {
+    "command": "scheduler.list",
+    "handler": "chiribana_core::scheduler::list",
+    "registry": false,
+    "args": [],
+    "rust": "schedules",
+    "kotlin": "schedules",
+    "description": "列出诊断计划"
+  },
+  {
+    "command": "scheduler.pause",
+    "handler": "management::scheduler_pause",
+    "registry": false,
+    "args": [{"name": "id", "type": "u64"}],
+    "rust": "pause_schedule",
+    "kotlin": "pauseSchedule",
+    "description": "暂停计划"
+  },
+  {
+    "command": "scheduler.resume",
+    "handler": "management::scheduler_resume",
+    "registry": false,
+    "args": [{"name": "id", "type": "u64"}],
+    "rust": "resume_schedule",
+    "kotlin": "resumeSchedule",
+    "description": "恢复计划"
+  },
+  {
+    "command": "scheduler.remove",
+    "handler": "management::scheduler_remove",
+    "registry": false,
+    "args": [{"name": "id", "type": "u64"}],
+    "rust": "remove_schedule",
+    "kotlin": "removeSchedule",
+    "description": "删除计划"
+  },
+  {
+    "command": "scheduler.tick",
+    "handler": "management::scheduler_tick",
+    "registry": false,
+    "args": [],
+    "rust": "tick_schedules",
+    "kotlin": "tickSchedules",
+    "description": "检查到期计划"
+  },
+  {
+    "command": "scheduler.run",
+    "handler": "management::scheduler_run",
+    "registry": false,
+    "args": [{"name": "seconds", "type": "u64"}],
+    "rust": "run_schedules",
+    "kotlin": "runSchedules",
+    "description": "前台检查计划 1 至 300 秒",
+    "timeout": 365
+  },
+  {
+    "command": "config.snapshot",
+    "handler": "chiribana_config::snapshot",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}],
+    "rust": "config_snapshot",
+    "kotlin": "configSnapshot",
+    "description": "读取可回滚设置的快照"
+  },
+  {
+    "command": "config.commit",
+    "handler": "management::config_commit",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "snapshot", "type": "object"}, {"name": "changes", "type": "object"}],
+    "rust": "commit_config",
+    "kotlin": "commitConfig",
+    "description": "核对快照后提交设置变更",
+    "timeout": 180,
+    "sdkGuard": "snapshot"
+  },
+  {
+    "command": "config.validate",
+    "handler": "management::config_validate",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "changes", "type": "object"}],
+    "rust": "validate_config",
+    "kotlin": "validateConfig",
+    "description": "按设置声明检查变更",
+    "legacyExtra": true
+  },
+  {
+    "command": "config.transaction",
+    "handler": "chiribana_config::transaction",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "changes", "type": "object"}, {"name": "revision", "type": "u64", "optional": true}],
+    "rust": "config_transaction",
+    "kotlin": "configTransaction",
+    "description": "提交设置事务，可指定预期修订号",
+    "timeout": 180
+  },
+  {
+    "command": "config.migrate",
+    "handler": "chiribana_config::migrate",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "version", "type": "u32"}, {"name": "changes", "type": "object"}],
+    "rust": "migrate_config",
+    "kotlin": "migrateConfig",
+    "description": "从指定版本预览设置迁移",
+    "legacyExtra": true
+  },
+  {
+    "command": "config.history",
+    "handler": "chiribana_config::history",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}],
+    "rust": "config_history",
+    "kotlin": "configHistory",
+    "description": "查看修订记录与变更键名",
+    "legacyExtra": true
+  },
+  {
+    "command": "config.rollback",
+    "handler": "chiribana_config::rollback",
+    "registry": true,
+    "args": [{"name": "module", "type": "text"}, {"name": "revision", "type": "u64"}],
+    "rust": "rollback_config",
+    "kotlin": "rollbackConfig",
+    "description": "回滚最近一次尚未撤销的修订",
+    "timeout": 180
+  },
+  {
+    "command": "tasks.start",
+    "handler": "management::task_start",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}, {"name": "capability", "type": "raw"}, {"name": "method", "type": "raw"}],
+    "rust": "start_task",
+    "kotlin": "startTask",
+    "description": "提交异步任务"
+  },
+  {
+    "command": "tasks.list",
+    "handler": "management::tasks_list",
+    "registry": false,
+    "args": [],
+    "rust": "list_tasks",
+    "kotlin": "listTasks",
+    "description": "列出任务概要，省略结果",
+    "legacyExtra": true
+  },
+  {
+    "command": "tasks.get",
+    "handler": "management::task_get",
+    "registry": false,
+    "args": [{"name": "id", "type": "u64"}],
+    "rust": "task",
+    "kotlin": "task",
+    "description": "查看任务详情",
+    "legacyExtra": true
+  },
+  {
+    "command": "tasks.cancel",
+    "handler": "chiribana_core::tasks::cancel",
+    "registry": false,
+    "args": [{"name": "id", "type": "u64"}],
+    "rust": "cancel_task",
+    "kotlin": "cancelTask",
+    "description": "请求取消任务",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.queue",
+    "handler": "management::event_queue",
+    "registry": false,
+    "args": [{"name": "since", "type": "u64", "default": 0}, {"name": "event", "type": "raw", "default": "*"}, {"name": "status", "type": "raw", "optional": true}],
+    "rust": "event_queue",
+    "kotlin": "eventQueue",
+    "description": "按序号、事件和状态筛选队列，* 匹配所有事件",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.summary",
+    "handler": "chiribana_core::events::summary",
+    "registry": false,
+    "args": [],
+    "rust": "event_summary",
+    "kotlin": "eventSummary",
+    "description": "查看事件状态统计",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.subscriptions",
+    "handler": "management::event_subscriptions",
+    "registry": true,
+    "args": [],
+    "rust": "event_subscriptions",
+    "kotlin": "eventSubscriptions",
+    "description": "列出事件订阅与优先级",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.dead",
+    "handler": "management::dead_events",
+    "registry": false,
+    "args": [{"name": "event", "type": "raw", "optional": true}],
+    "rust": "dead_events",
+    "kotlin": "deadEvents",
+    "description": "按事件筛选死信",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.ack",
+    "handler": "chiribana_core::events::acknowledge",
+    "registry": false,
+    "args": [{"name": "seq", "type": "u64"}],
+    "rust": "acknowledge_event",
+    "kotlin": "acknowledgeEvent",
+    "description": "确认已投递事件",
+    "legacyExtra": true,
+    "aliases": ["events.confirm"]
+  },
+  {
+    "command": "events.retry",
+    "handler": "chiribana_core::events::retry",
+    "registry": false,
+    "args": [{"name": "seq", "type": "u64"}],
+    "rust": "retry_event",
+    "kotlin": "retryEvent",
+    "description": "将未确认事件重新排队",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.retryDead",
+    "handler": "chiribana_core::events::retry_dead",
+    "registry": false,
+    "args": [{"name": "seq", "type": "u64"}],
+    "rust": "retry_dead_event",
+    "kotlin": "retryDeadEvent",
+    "description": "将死信重新排队",
+    "legacyExtra": true
+  },
+  {
+    "command": "modules.list",
+    "handler": "management::list_modules",
+    "registry": true,
+    "args": [],
+    "rust": "list_modules",
+    "kotlin": "listModules",
+    "description": "列出模块清单和安装数量",
+    "legacyExtra": true
+  },
+  {
+    "command": "modules.get",
+    "handler": "management::get_module",
+    "registry": true,
+    "args": [
+      {
+        "name": "module",
+        "type": "raw"
+      }
+    ],
+    "rust": "get_module",
+    "kotlin": "getModule",
+    "description": "读取单个模块的声明和校验结果",
+    "legacyExtra": true,
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "groups.list",
+    "handler": "management::list_groups",
+    "registry": true,
+    "args": [],
+    "rust": "list_groups",
+    "kotlin": "listGroups",
+    "description": "列出分组定义和成员",
+    "legacyExtra": true
+  },
+  {
+    "command": "groups.get",
+    "handler": "management::get_group",
+    "registry": true,
+    "args": [
+      {
+        "name": "group",
+        "type": "raw"
+      }
+    ],
+    "rust": "get_group",
+    "kotlin": "getGroup",
+    "description": "读取分组定义和成员",
+    "legacyExtra": true,
+    "legacyArityError": "group id is required"
+  },
+  {
+    "command": "services.list",
+    "handler": "management::list_services",
+    "registry": true,
+    "args": [],
+    "rust": "list_services",
+    "kotlin": "listServices",
+    "description": "列出服务声明，不执行探测",
+    "legacyExtra": true
+  },
+  {
+    "command": "services.get",
+    "handler": "management::get_service",
+    "registry": true,
+    "args": [
+      {
+        "name": "module",
+        "type": "text"
+      }
+    ],
+    "rust": "get_service_info",
+    "kotlin": "getServiceInfo",
+    "description": "读取指定模块的服务声明，不执行探测",
+    "legacyArityError": "expected one module id"
+  },
+  {
+    "command": "providers.health",
+    "handler": "management::provider_health",
+    "registry": true,
+    "args": [
+      {
+        "name": "capability",
+        "type": "raw",
+        "optional": true
+      }
+    ],
+    "rust": "provider_health",
+    "kotlin": "providerHealth",
+    "description": "按可选能力筛选提供方及入口可用性，不执行探测",
+    "legacyExtra": true
+  },
+  {
+    "command": "events.page",
+    "handler": "chiribana_core::events::page",
+    "registry": false,
+    "args": [{"name": "filter", "type": "document"}],
+    "rust": "event_page",
+    "kotlin": "eventPage",
+    "description": "按序号升序读取一页事件，可筛选名称和状态"
+  },
+  {
+    "command": "tasks.page",
+    "handler": "chiribana_core::tasks::page",
+    "registry": false,
+    "args": [{"name": "filter", "type": "document"}],
+    "rust": "task_page",
+    "kotlin": "taskPage",
+    "description": "按编号降序读取一页已保存的任务概要，不触发任务恢复"
+  }
+]

@@ -16,9 +16,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
+          components: rustfmt
           targets: aarch64-linux-android, x86_64-linux-android
 
       - name: Set up Android NDK
@@ -27,7 +32,15 @@ jobs:
           ndk-version: r27c
 
       - name: Test
-        run: cargo test --workspace
+        run: |
+          cargo fetch --locked
+          python3 scripts/release_licenses.py
+          python3 scripts/test-licenses.py
+          python3 scripts/generate-governance.py --check
+          python3 scripts/test-commands.py
+          python3 scripts/check-sdk.py
+          cargo test --locked --workspace
+          node scripts/webui-smoke.mjs
 
       - name: Build Android targets
         run: |
@@ -36,36 +49,33 @@ jobs:
           TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android26-clang"
           export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android26-clang"
-          cargo build --release --target aarch64-linux-android --package chiribana-cli
-          cargo build --release --target x86_64-linux-android --package chiribana-cli
-          mkdir -p dist/bin/arm64-v8a dist/bin/x86_64
-          cp target/aarch64-linux-android/release/chiribana-api dist/bin/arm64-v8a/
-          cp target/x86_64-linux-android/release/chiribana-api dist/bin/x86_64/
-          find dist/bin -maxdepth 3 -type f -print
+          cargo build --locked --release --target aarch64-linux-android --package chiribana-cli
+          cargo build --locked --release --target x86_64-linux-android --package chiribana-cli
+      - name: Build v1 diagnostic observer and verify archive notices
+        run: python3 scripts/package.py
 
-      - name: Assemble module archives
+      - name: Verify release metadata and installer compatibility
         run: |
-          set -e
-          for abi in arm64 x86_64; do
-            case "$abi" in
-              arm64) ndk_abi=arm64-v8a ;;
-              x86_64) ndk_abi=x86_64 ;;
-            esac
-            mkdir -p "dist/module-$abi/bin"
-            cp module.prop APIVERSION customize.sh README.md "dist/module-$abi/"
-            cp -a docs "dist/module-$abi/docs"
-            cp -a webroot "dist/module-$abi/webroot"
-            cp "dist/bin/$ndk_abi/chiribana-api" "dist/module-$abi/bin/chiribana-api"
-            chmod 755 "dist/module-$abi/bin/chiribana-api"
-            (cd "dist/module-$abi" && zip -qr "../Chiribana-API-$abi.zip" .)
-          done
-          ls -lh dist/Chiribana-API-*.zip
+          python3 scripts/release.py dist
+          python3 scripts/test-release.py
 
-      - name: Upload module archives
+      - name: Upload complete release set
         uses: actions/upload-artifact@v4
         with:
           name: Chiribana-API
           path: |
             dist/Chiribana-API-arm64.zip
             dist/Chiribana-API-x86_64.zip
+            dist/Chiribana-Management-SDK-source.zip
+            dist/update-arm64.json
+            dist/update-x86_64.json
+            dist/release.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Upload management SDK sources
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chiribana-Management-SDK
+          path: dist/Chiribana-Management-SDK-source.zip
           if-no-files-found: error

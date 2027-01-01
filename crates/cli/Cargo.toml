@@ -17,5 +17,8 @@ chiribana-logs = { path = "../logs" }
 chiribana-backup = { path = "../backup" }
 chiribana-update = { path = "../update" }
 chiribana-events = { path = "../events" }
-libc = "0.2"
 serde_json = "1"
+
+[[test]]
+name = "centers"
+harness = false

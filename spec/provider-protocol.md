@@ -224,3 +224,17 @@ CHIRIBANA_PROVIDER_SERVICE（声明了 binderService 时）
 ```
 
 模块应该优先使用这些值，而不是硬编码模块目录、模块 ID 或 API 二进制路径。
+
+## 可选路由字段
+
+- `moduleOnly` 默认 false。为 true 时仅接受明确指定模块的调用。
+- `queries` 默认空数组。只将 methods 中无参数、可安全查询的方法列入其中。
+- `zygisk` 位于 manifest 顶层，详见 [Zygisk 声明](../docs/ZYGISK.md)。
+
+## 可选管理能力
+
+服务探测方法通过 queries 声明，健康结论使用 data.healthy 布尔值。零参数后台任务可在 tasks 中显式声明，使用 CHIRIBANA_TASK_ID 上报进度。settings.transactionKeys 仅用于可安全保存并恢复的配置。events.filters 按载荷顶层字段匹配。约束与状态转换见[管理组件](../docs/CENTERS.md)。
+
+## 日志和备份
+
+logs.read 可返回含 value、size、lines、truncated 的对象。公共 SDK 的 text_log 和 textLog 统一截取日志尾部。专用 app_process 入口可调用 Kotlin 的 finishProvider 结束一次性响应。公共设置备份只使用可回滚字段，原有 backup.export、backup.restore 仍由 provider 解释。详见[存储、日志与设置备份](../docs/DATA.md)。

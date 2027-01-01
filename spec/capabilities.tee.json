@@ -4,9 +4,8 @@
   "capabilities": [
     {
       "id": "tee.keybox",
-      "description": "Keybox 发现、读取、校验和替换",
+      "description": "Keybox 读取、校验和替换",
       "methods": [
-        "discover",
         "read",
         "validate",
         "replace"
@@ -54,7 +53,7 @@
     },
     {
       "id": "tee.rkp.repair",
-      "description": "的 remote provisioning 修复能力",
+      "description": "remote provisioning 修复能力",
       "methods": [
         "repair"
       ]

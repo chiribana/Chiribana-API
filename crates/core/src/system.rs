@@ -13,25 +13,25 @@ pub struct SystemInfo {
     pub root: bool,
 }
 
-fn module_value(module_dir: &Path, key: &str) -> String {
-    let Ok(text) = fs::read_to_string(module_dir.join("module.prop")) else {
-        return String::new();
-    };
-    text.lines()
-        .find_map(|line| line.strip_prefix(&format!("{key}=")))
-        .unwrap_or("")
-        .trim_end_matches('\r')
-        .to_string()
-}
-
 pub fn info(module_dir: &Path) -> SystemInfo {
+    let text = fs::read_to_string(module_dir.join("module.prop")).unwrap_or_default();
+    let value =
+        |prefix: &str| text.lines().find_map(|line| line.strip_prefix(prefix)).unwrap_or("");
     SystemInfo {
         name: "Chiribana API".to_string(),
-        version: module_value(module_dir, "version"),
-        version_code: module_value(module_dir, "versionCode")
-            .parse()
-            .unwrap_or(0),
+        version: value("version=").to_owned(),
+        version_code: value("versionCode=").parse().unwrap_or(0),
         api_version: API_VERSION,
-        root: unsafe { libc::geteuid() == 0 },
+        root: is_root(),
     }
+}
+
+#[cfg(unix)]
+pub fn is_root() -> bool {
+    unsafe { libc::geteuid() == 0 }
+}
+
+#[cfg(not(unix))]
+pub fn is_root() -> bool {
+    false
 }

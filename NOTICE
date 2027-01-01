@@ -1,0 +1,13 @@
+Chiribana API v1
+Project author as credited in module.prop: Chiribana(酷安@散花神木)
+Project home: https://github.com/chiribana/Chiribana-API
+
+The original Chiribana API v1 code, SDKs, specifications and documentation
+are licensed under the Apache License, Version 2.0. See LICENSE.
+Copyright in individual contributions remains with the respective holders.
+
+Third-party material retains its own terms. See THIRD_PARTY_NOTICES.md
+for the scope of the inventory, original notices and license texts.
+Android module archives also include Rust standard library and Android
+NDK notices under licenses/. The management SDK source archive contains
+no prebuilt binaries or vendored Rust crates.

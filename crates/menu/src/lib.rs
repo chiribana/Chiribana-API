@@ -1,4 +1,4 @@
-use chiribana_config::{settings_schema, values_or_defaults, Setting};
+use chiribana_config::{settings_schema, values, Setting};
 use chiribana_core::contract::ApiError;
 use chiribana_core::provider::call_module_capability;
 use chiribana_core::registry::{ModuleRecord, Registry};
@@ -18,11 +18,7 @@ fn submenu(id: &str, label: &str, page: &str) -> Value {
 }
 
 fn module_item(module: &ModuleRecord) -> Value {
-    submenu(
-        &format!("{}:home", module.id),
-        &module.name,
-        &format!("{}:home", module.id),
-    )
+    submenu(&format!("{}:home", module.id), &module.name, &format!("{}:home", module.id))
 }
 
 pub fn get(registry: &Registry, group_id: &str, page: &str) -> Result<Value, ApiError> {
@@ -30,12 +26,8 @@ pub fn get(registry: &Registry, group_id: &str, page: &str) -> Result<Value, Api
         .group(group_id)
         .ok_or_else(|| ApiError::new("group_not_found", format!("group not found: {group_id}")))?;
     if page.is_empty() {
-        let items: Vec<Value> = group
-            .members
-            .iter()
-            .filter_map(|id| registry.module(id))
-            .map(module_item)
-            .collect();
+        let items: Vec<Value> =
+            group.members.iter().filter_map(|id| registry.module(id)).map(module_item).collect();
         return Ok(json!({
             "group": group_id,
             "page": "",
@@ -59,31 +51,36 @@ pub fn get(registry: &Registry, group_id: &str, page: &str) -> Result<Value, Api
             format!("{module_id} is not a member of {group_id}"),
         ));
     }
-    let module = registry
-        .module(module_id)
-        .ok_or_else(|| ApiError::new("module_not_found", format!("module not found: {module_id}")))?;
+    let module = registry.module(module_id).ok_or_else(|| {
+        ApiError::new("module_not_found", format!("module not found: {module_id}"))
+    })?;
     let sections = match page_name {
         "home" => module_home(registry, module),
         "settings" => settings_page(registry, module)?,
         "apps" => apps_page(registry, module)?,
-        "logs" => vec![
-            page_header("日志", &module.name),
-            json!({"id": format!("{module_id}:logs.note"), "title": "日志", "items": [
-                {"id": format!("{module_id}:logs.action"), "widget": "note", "label": "日志由 logs 组件提供"}
-            ]}),
-        ],
-        "backup" => vec![
-            page_header("备份", &module.name),
-            json!({"id": format!("{module_id}:backup.note"), "title": "备份", "items": [
-                {"id": format!("{module_id}:backup.action"), "widget": "note", "label": "备份组件"}
-            ]}),
-        ],
-        "update" => vec![
-            page_header("更新", &module.name),
-            json!({"id": format!("{module_id}:update.note"), "title": "更新", "items": [
-                {"id": format!("{module_id}:update.action"), "widget": "note", "label": "更新组件"}
-            ]}),
-        ],
+        "logs" | "storage" | "backup" | "update" => {
+            let title = match page_name {
+                "logs" => "日志",
+                "storage" => "模块存储",
+                "backup" => "备份",
+                "update" => "更新",
+                _ => unreachable!(),
+            };
+            let methods =
+                module.provides.get(page_name).map(|p| p.methods.as_slice()).unwrap_or_default();
+            let keys = module
+                .provides
+                .get("settings")
+                .map(|p| p.transaction_keys.as_slice())
+                .unwrap_or_default();
+            vec![
+                page_header(title, &module.name),
+                json!({"id":format!("{module_id}:{page_name}"),"title":title,"items":[{
+                    "id":format!("{module_id}:{page_name}.tools"),"widget":"module-tools","tool":page_name,
+                    "module":module.id,"methods":methods,"keys":keys
+                }]}),
+            ]
+        }
         _ => return Err(ApiError::new("page_not_found", format!("unknown page: {page}"))),
     };
     Ok(json!({"group": group_id, "page": page, "sections": sections}))
@@ -103,11 +100,16 @@ fn module_home(registry: &Registry, module: &ModuleRecord) -> Vec<Value> {
     }
     for (provider, label) in [
         ("apps", "应用"),
+        ("storage", "模块存储"),
         ("logs", "日志"),
         ("backup", "备份"),
         ("update", "更新"),
     ] {
-        if module.manifest.provides.contains_key(provider) {
+        if matches!(provider, "logs" | "storage")
+            || module.manifest.provides.contains_key(provider)
+            || (provider == "backup"
+                && module.provides.get("settings").is_some_and(|p| !p.transaction_keys.is_empty()))
+        {
             items.push(submenu(
                 &format!("{}:{}", module.id, provider),
                 label,
@@ -115,34 +117,27 @@ fn module_home(registry: &Registry, module: &ModuleRecord) -> Vec<Value> {
             ));
         }
     }
-    let mut sections = vec![page_header(&module.name, &module.version)];
-    if items.is_empty() {
-        sections.push(json!({
-            "id": format!("{}:home.empty", module.id),
-            "title": "模块",
-            "items": [{"id": format!("{}:home.note", module.id), "widget": "note", "label": "没有可显示的公共页面"}]
-        }));
-    } else {
-        sections.push(json!({
-            "id": format!("{}:home", module.id),
-            "title": "功能",
-            "items": items,
-        }));
-    }
-    sections
+    vec![
+        page_header(&module.name, &module.version),
+        json!({
+            "id":format!("{}:home",module.id),"title":"功能","items":items
+        }),
+    ]
 }
 
 fn setting_widget(kind: &str) -> &str {
     match kind {
-        "switch" | "select" | "segmented" | "text" | "number" | "multi-select"
-        | "string-list" | "package-list" | "object-list" => kind,
+        "switch" | "select" | "segmented" | "text" | "number" | "multi-select" | "string-list"
+        | "package-list" | "path-list" | "object-list" => kind,
+        "integer" => "number",
+        "boolean" => "switch",
         _ => "text",
     }
 }
 
 fn settings_page(registry: &Registry, module: &ModuleRecord) -> Result<Vec<Value>, ApiError> {
     let schema = settings_schema(registry, &module.id)?;
-    let values = values_or_defaults(registry, &module.id);
+    let values = values(registry, &module.id)?;
     let mut sections = vec![page_header("设置", &module.name)];
     if schema.fields.is_empty() {
         sections.push(json!({
@@ -158,16 +153,21 @@ fn settings_page(registry: &Registry, module: &ModuleRecord) -> Result<Vec<Value
         let items: Vec<Value> = settings
             .into_iter()
             .map(|setting| {
-                let value = values
-                    .get(&setting.id)
-                    .cloned()
-                    .unwrap_or(setting.default.clone());
+                let value = values.get(&setting.id).cloned().unwrap_or(setting.default.clone());
                 let mut item = json!({
                     "id": format!("{}:settings.{}", module.id, setting.id),
+                    "module":module.id, "key":setting.id, "manual":schema.commit == "manual",
+                    "reversible":module.provides["settings"].transaction_keys.contains(&setting.id),
                     "widget": setting_widget(&setting.kind),
                     "label": setting.label,
                     "value": value,
                 });
+                if let Some(min) = &setting.min {
+                    item["min"] = min.clone();
+                }
+                if let Some(max) = &setting.max {
+                    item["max"] = max.clone();
+                }
                 if !setting.description.is_empty() {
                     item["description"] = json!(setting.description);
                 }
@@ -197,6 +197,21 @@ fn settings_page(registry: &Registry, module: &ModuleRecord) -> Result<Vec<Value
             "title": if group.is_empty() { "通用".to_string() } else { group },
             "items": items,
         }));
+    }
+    if module.provides.get("settings").is_some_and(|p| !p.transaction_keys.is_empty()) {
+        sections.push(json!({"id":format!("{}:history",module.id),"title":"配置历史","items":[{
+            "id":format!("{}:settings.history",module.id),"widget":"history",
+            "module":module.id,"manual":schema.commit == "manual"
+        }]}));
+    }
+    if schema.commit == "manual"
+        && schema.writable
+        && module.provides.get("settings").is_some_and(|p| p.methods.iter().any(|m| m == "apply"))
+    {
+        sections.push(json!({"id":format!("{}:commit",module.id),"title":"提交配置","items":[{
+            "id":format!("{}:settings.apply",module.id),"widget":"action",
+            "action":"apply","module":module.id,"label":"应用更改","requiresConfirmation":true
+        }]}));
     }
     Ok(sections)
 }

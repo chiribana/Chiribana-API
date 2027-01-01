@@ -1,6 +1,7 @@
 # Rust
 /target/
 /dist/
+__pycache__/
 
 # Local files
 .DS_Store

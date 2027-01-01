@@ -3,7 +3,6 @@ use crate::registry::Registry;
 use serde_json::{json, Value};
 use std::fs;
 use std::io::Read;
-use std::path::Path;
 use std::process::{Command, Stdio};
 use std::thread;
 use std::time::Duration;
@@ -18,49 +17,45 @@ fn timeout_from_provider(provider: &crate::manifest::Provider) -> Duration {
 
 fn invoke_provider(
     registry: &Registry,
-    entry_path: &Path,
-    module_dir: &Path,
+    module: &crate::registry::ModuleRecord,
     provider: &crate::manifest::Provider,
-    provider_module: &str,
     capability: &str,
     method: &str,
     args: &[String],
-    timeout: Duration,
+    control: Option<&crate::tasks::Control>,
 ) -> Result<Value, ApiError> {
+    let provider_module = &module.id;
+    let module_dir = &module.dir;
+    let timeout = timeout_from_provider(provider);
+    let resolve = |name: &str| {
+        crate::manifest::module_file(module_dir, name).ok_or_else(|| {
+            ApiError::new("provider_not_found", format!("missing or external module file: {name}"))
+        })
+    };
     let transport = provider.transport.as_deref().unwrap_or("exec");
     let mut command = if transport == "app_process" {
-        let class = provider
-            .class
-            .as_deref()
-            .ok_or_else(|| ApiError::new("invalid_provider", "app_process provider requires class"))?;
-        let classpath = provider
-            .classpath
-            .as_deref()
-            .ok_or_else(|| ApiError::new("invalid_provider", "app_process provider requires classpath"))?;
-        let classpath_path = if Path::new(classpath).is_absolute() {
-            Path::new(classpath).to_path_buf()
-        } else {
-            module_dir.join(classpath)
-        };
-        if !classpath_path.is_file() {
-            return Err(ApiError::new(
-                "provider_not_found",
-                format!("cannot read {}", classpath_path.display()),
-            ));
-        }
+        let class = provider.class.as_deref().ok_or_else(|| {
+            ApiError::new("invalid_provider", "app_process provider requires class")
+        })?;
+        let classpath = provider.classpath.as_deref().ok_or_else(|| {
+            ApiError::new("invalid_provider", "app_process provider requires classpath")
+        })?;
+        let classpath_path = resolve(classpath)?;
         let mut value = Command::new("app_process");
         value.arg("/system/bin").arg(class).env("CLASSPATH", classpath_path);
-        if let Some(service) = provider.binder_service.as_deref() {
-            value.env("CHIRIBANA_PROVIDER_SERVICE", service);
-        }
         value
     } else if transport == "exec" {
+        let path = resolve(provider.entry.as_deref().unwrap_or("bin/chiribana-provider"))?;
+        let entry_path = &path;
         let metadata = fs::metadata(entry_path).map_err(|error| {
             ApiError::new(
                 "provider_not_found",
                 format!("cannot read {}: {error}", entry_path.display()),
             )
         })?;
+        if !metadata.is_file() {
+            return Err(ApiError::new("provider_not_found", "entry must be a file"));
+        }
         let executable = {
             #[cfg(unix)]
             {
@@ -96,60 +91,93 @@ fn invoke_provider(
         .env("CHIRIBANA_CAPABILITY", capability)
         .env("CHIRIBANA_METHOD", method)
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stdin(Stdio::null())
+        .stderr(Stdio::null());
     if let Ok(binary) = std::env::current_exe() {
         command.env("CHIRIBANA_API_BINARY", binary);
     }
+    // Nested calls must not inherit another module's declared privileges.
+    if std::env::var_os("CHIRIBANA_CALLER").is_some() || module.manifest.imports.is_some() {
+        command.env("CHIRIBANA_CALLER", provider_module);
+    }
+    command.env_remove("CHIRIBANA_PROVIDER_SERVICE");
     if let Some(service) = provider.binder_service.as_deref() {
         command.env("CHIRIBANA_PROVIDER_SERVICE", service);
     }
 
-    let mut child = command
-        .spawn()
-        .map_err(|error| ApiError::new("provider_failed", error.to_string()))?;
+    command.env_remove("CHIRIBANA_TASK_ID");
+    if let Some(c) = control {
+        c.check()?;
+        if !c.dispatching {
+            command.env("CHIRIBANA_TASK_ID", c.id.to_string());
+        }
+    }
+    let mut child =
+        command.spawn().map_err(|error| ApiError::new("provider_failed", error.to_string()))?;
 
     let stdout = child
         .stdout
         .take()
         .ok_or_else(|| ApiError::new("provider_failed", "stdout unavailable"))?;
-    let stderr = child
-        .stderr
-        .take()
-        .ok_or_else(|| ApiError::new("provider_failed", "stderr unavailable"))?;
-    let stdout_handle = thread::spawn(move || {
-        let mut reader = stdout;
+    let (writer, reader) = std::sync::mpsc::sync_channel(1);
+    let start = std::time::Instant::now();
+    thread::spawn(move || {
         let mut data = Vec::new();
-        let _ = reader.read_to_end(&mut data);
-        data
-    });
-    let stderr_handle = thread::spawn(move || {
-        let mut reader = stderr;
-        let mut data = Vec::new();
-        let _ = reader.read_to_end(&mut data);
-        data
+        let mut input = stdout;
+        let result = input.by_ref().take(MAX_OUTPUT as u64 + 1).read_to_end(&mut data);
+        if data.len() > MAX_OUTPUT {
+            let _ = std::io::copy(&mut input, &mut std::io::sink());
+        }
+        let _ = writer.send(result.map(|_| data));
     });
 
-    let status = child
-        .wait_timeout(timeout)
-        .map_err(|error| ApiError::new("provider_failed", error.to_string()))?;
-    let status = match status {
-        Some(status) => status,
-        None => {
-            let _ = child.kill();
-            let _ = child.wait();
+    let waited = (|| loop {
+        if let Some(c) = control {
+            c.check()?;
+        }
+        let remaining = timeout.saturating_sub(start.elapsed());
+        if remaining.is_zero() {
             return Err(ApiError::new(
                 "provider_timeout",
                 format!("{capability}.{method} timed out"),
             ));
         }
+        let slice =
+            if control.is_some() { remaining.min(Duration::from_millis(100)) } else { remaining };
+        if let Some(status) = child
+            .wait_timeout(slice)
+            .map_err(|e| ApiError::new("provider_failed", e.to_string()))?
+        {
+            return Ok(status);
+        }
+    })();
+    let status = waited.inspect_err(|_| {
+        let _ = child.kill();
+        let _ = child.wait();
+    })?;
+    let output = loop {
+        let remaining = timeout.saturating_sub(start.elapsed());
+        let slice =
+            if control.is_some() { remaining.min(Duration::from_millis(100)) } else { remaining };
+        match reader.recv_timeout(slice) {
+            Ok(result) => {
+                break result.map_err(|e| ApiError::new("provider_failed", e.to_string()))?
+            }
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+                return Err(ApiError::new("provider_failed", "stdout reader stopped"))
+            }
+            Err(_) if start.elapsed() >= timeout => {
+                return Err(ApiError::new("provider_timeout", "provider stdout did not close"))
+            }
+            Err(_) => {
+                if let Some(c) = control {
+                    c.check()?;
+                }
+            }
+        }
     };
-    let output = stdout_handle.join().unwrap_or_default();
-    let _ = stderr_handle.join();
     if output.len() > MAX_OUTPUT {
-        return Err(ApiError::new(
-            "provider_output_too_large",
-            "provider output exceeded 256 KiB",
-        ));
+        return Err(ApiError::new("provider_output_too_large", "provider output exceeded 256 KiB"));
     }
     if !status.success() {
         return Err(ApiError::new(
@@ -161,17 +189,11 @@ fn invoke_provider(
     let envelope: Value = serde_json::from_slice(&output)
         .map_err(|error| ApiError::new("invalid_provider_response", error.to_string()))?;
     if envelope.get("apiVersion").and_then(Value::as_u64) != Some(1) {
-        return Err(ApiError::new(
-            "invalid_provider_response",
-            "provider apiVersion must be 1",
-        ));
+        return Err(ApiError::new("invalid_provider_response", "provider apiVersion must be 1"));
     }
-    let ok = envelope
-        .get("ok")
-        .and_then(Value::as_bool)
-        .ok_or_else(|| {
-            ApiError::new("invalid_provider_response", "provider response has no boolean ok")
-        })?;
+    let ok = envelope.get("ok").and_then(Value::as_bool).ok_or_else(|| {
+        ApiError::new("invalid_provider_response", "provider response has no boolean ok")
+    })?;
     if !ok {
         let code = envelope
             .get("error")
@@ -186,6 +208,7 @@ fn invoke_provider(
         return Err(ApiError::new(code, message));
     }
 
+    crate::contracts::output(provider, method, &envelope)?;
     if let Some(events) = envelope.get("events") {
         crate::events::append_provider_events(registry, provider_module, events)?;
     }
@@ -206,64 +229,46 @@ pub fn call_capability(
     args: &[String],
     caller: Option<&str>,
 ) -> Result<Value, ApiError> {
-    if let Some(caller_id) = caller {
-        let module = registry.module(caller_id).ok_or_else(|| {
-            ApiError::new(
-                "capability_denied",
-                format!("unknown caller module: {caller_id}"),
-            )
+    let selection = crate::governance::route(registry, caller, capability, Some(method), None)?
+        .ok_or_else(|| {
+            ApiError::new("capability_unavailable", format!("no provider for {capability}"))
         })?;
-        let allowed = module
-            .effective_capabilities
-            .iter()
-            .any(|value| value == capability)
-            || module
-                .optional_capabilities
-                .iter()
-                .any(|value| value == capability);
-        if !allowed {
+    call_module_capability(registry, &selection.provider.module, capability, method, args)
+}
+
+/// Explicit, bounded, zero-argument query. Validate every item before starting.
+pub fn query(registry: &Registry, requests: &str) -> Result<Value, ApiError> {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Request {
+        module: String,
+        capability: String,
+        method: String,
+    }
+    let requests: Vec<Request> = serde_json::from_str(requests)
+        .map_err(|e| ApiError::new("invalid_arguments", e.to_string()))?;
+    if !(1..=16).contains(&requests.len()) {
+        return Err(ApiError::new("invalid_arguments", "expected 1..16 queries"));
+    }
+    for r in &requests {
+        let provider = registry
+            .module(&r.module)
+            .filter(|m| m.valid)
+            .and_then(|m| m.provides.get(&r.capability));
+        if !provider.is_some_and(|p| p.queries.contains(&r.method)) {
             return Err(ApiError::new(
-                "capability_denied",
-                format!("{caller_id} is not allowed to call {capability}"),
+                "query_not_allowed",
+                format!("{}: {}.{}", r.module, r.capability, r.method),
             ));
         }
     }
-
-    let selection = registry
-        .select_provider(capability)?
-        .ok_or_else(|| {
-            ApiError::new(
-                "capability_unavailable",
-                format!("no provider for {capability}"),
-            )
-        })?;
-    if !selection.provider.methods.is_empty()
-        && !selection.provider.methods.iter().any(|value| value == method)
-    {
-        return Err(ApiError::new(
-            "method_not_allowed",
-            format!(
-                "provider {} does not expose {capability}.{}",
-                selection.provider.module, method
-            ),
-        ));
-    }
-    let provider = registry
-        .module(&selection.provider.module)
-        .and_then(|module| module.manifest.provides.get(capability))
-        .ok_or_else(|| ApiError::new("provider_not_found", "provider metadata not found"))?;
-    let timeout = timeout_from_provider(provider);
-    invoke_provider(
-        registry,
-        &selection.entry_path,
-        &selection.module_dir,
-        provider,
-        &selection.provider.module,
-        capability,
-        method,
-        args,
-        timeout,
-    )
+    let results: Vec<_> = requests.into_iter().map(|r| {
+        match call_module_capability(registry,&r.module,&r.capability,&r.method,&[]) {
+            Ok(data) => json!({"ok":true,"data":data}),
+            Err(error) => json!({"ok":false,"module":r.module,"capability":r.capability,"method":r.method,"error":error}),
+        }
+    }).collect();
+    Ok(json!({"results":results}))
 }
 
 pub fn call_module_capability(
@@ -273,45 +278,42 @@ pub fn call_module_capability(
     method: &str,
     args: &[String],
 ) -> Result<Value, ApiError> {
-    let module = registry
-        .module(module_id)
-        .ok_or_else(|| ApiError::new("module_not_found", format!("module not found: {module_id}")))?;
+    controlled(registry, module_id, capability, method, args, None)
+}
+
+pub(crate) fn controlled(
+    registry: &Registry,
+    module_id: &str,
+    capability: &str,
+    method: &str,
+    args: &[String],
+    control: Option<&crate::tasks::Control>,
+) -> Result<Value, ApiError> {
+    let module = registry.module(module_id).ok_or_else(|| {
+        ApiError::new("module_not_found", format!("module not found: {module_id}"))
+    })?;
     if !module.valid {
-        return Err(ApiError::new(
-            "module_invalid",
-            format!("module is not valid: {module_id}"),
-        ));
+        return Err(ApiError::new("module_invalid", format!("module is not valid: {module_id}")));
     }
-    let provider = module
-        .manifest
-        .provides
-        .get(capability)
-        .ok_or_else(|| {
-            ApiError::new(
-                "capability_unavailable",
-                format!("module {module_id} does not provide {capability}"),
-            )
-        })?;
+    let provider = module.manifest.provides.get(capability).ok_or_else(|| {
+        ApiError::new(
+            "capability_unavailable",
+            format!("module {module_id} does not provide {capability}"),
+        )
+    })?;
     if !provider.methods.is_empty() && !provider.methods.iter().any(|value| value == method) {
         return Err(ApiError::new(
             "method_not_allowed",
             format!("module {module_id} does not expose {capability}.{method}"),
         ));
     }
-    let entry = provider
-        .entry
-        .clone()
-        .unwrap_or_else(|| "bin/chiribana-provider".to_string());
-    let entry_path = module.dir.join(&entry);
-    invoke_provider(
-        registry,
-        &entry_path,
-        &module.dir,
-        provider,
-        module_id,
-        capability,
-        method,
-        args,
-        timeout_from_provider(provider),
-    )
+    crate::contracts::input(provider, method, args)?;
+    let start = std::time::Instant::now();
+    let result = invoke_provider(registry, module, provider, capability, method, args, control);
+    let operation = match provider.transport.as_deref() {
+        Some("app_process") => "provider:app_process",
+        _ => "provider:exec",
+    };
+    crate::metrics::record(operation, start, &result);
+    result
 }
