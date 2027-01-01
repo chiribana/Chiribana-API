@@ -170,10 +170,17 @@ pub fn dispatch(registry: &Registry) -> Result<Value, ApiError> {
         let mut deliveries = Vec::new();
         let mut success = true;
         let mut saw_listener = false;
-        for module in registry.modules() {
-            if !module.manifest.events.listens.iter().any(|value| value == &record.event) {
-                continue;
-            }
+        let mut listeners: Vec<_> = registry
+            .modules()
+            .iter()
+            .filter(|module| module.manifest.events.listens.iter().any(|value| value == &record.event))
+            .collect();
+        listeners.sort_by(|left, right| {
+            let left_priority = left.manifest.events.priorities.get(&record.event).copied().unwrap_or(0);
+            let right_priority = right.manifest.events.priorities.get(&record.event).copied().unwrap_or(0);
+            right_priority.cmp(&left_priority).then_with(|| left.id.cmp(&right.id))
+        });
+        for module in listeners {
             saw_listener = true;
             let call = call_module_capability(
                 registry,

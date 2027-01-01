@@ -346,7 +346,7 @@ chiribana-api events.dispatch
 - `events.emit` 只允许模块发送 manifest 中 `events.emits` 声明的事件。
 - `events.poll` 调用指定模块的 `events.poll` provider。
 - `events.queue` 返回序号大于 `since` 的事件记录。
-- `events.dispatch` 将未投递事件发送给声明监听该事件的模块。
+- `events.dispatch` 将未投递事件发送给声明监听该事件的模块；模块可在 manifest 的 `events.priorities` 中按事件设置优先级，优先级高的先接收。
 
 事件存储路径默认是：
 

@@ -145,6 +145,12 @@
             "$ref": "#/$defs/event"
           },
           "uniqueItems": true
+        },
+        "priorities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
         }
       },
       "additionalProperties": false

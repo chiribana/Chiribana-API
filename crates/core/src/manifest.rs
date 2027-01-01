@@ -58,6 +58,8 @@ pub struct Events {
     pub emits: Vec<String>,
     #[serde(default)]
     pub listens: Vec<String>,
+    #[serde(default)]
+    pub priorities: HashMap<String, i64>,
 }
 
 pub fn read_module_manifest(module_dir: &Path) -> Result<Manifest, ApiError> {
