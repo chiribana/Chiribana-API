@@ -303,7 +303,18 @@ impl Registry {
                 continue;
             };
             let entry = entry_path(provider);
-            let available = module.dir.join(&entry).is_file();
+            let available = if provider.transport.as_deref() == Some("app_process") {
+                provider
+                    .class
+                    .as_deref()
+                    .is_some_and(|class| !class.is_empty())
+                    && provider
+                        .classpath
+                        .as_deref()
+                        .is_some_and(|classpath| module.dir.join(classpath).is_file())
+            } else {
+                module.dir.join(&entry).is_file()
+            };
             result.push(ProviderCandidate {
                 module: module.id.clone(),
                 capability: capability.to_string(),

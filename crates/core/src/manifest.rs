@@ -47,6 +47,12 @@ pub struct Provider {
     #[serde(default)]
     pub description: String,
     #[serde(default)]
+    pub transport: Option<String>,
+    #[serde(default)]
+    pub classpath: Option<String>,
+    #[serde(default)]
+    pub class: Option<String>,
+    #[serde(default)]
     pub schema: Option<serde_json::Value>,
     #[serde(default)]
     pub timeout_ms: Option<u64>,

@@ -21,36 +21,68 @@ fn invoke_provider(
     registry: &Registry,
     entry_path: &Path,
     module_dir: &Path,
+    provider: &crate::manifest::Provider,
     provider_module: &str,
     capability: &str,
     method: &str,
     args: &[String],
     timeout: Duration,
 ) -> Result<Value, ApiError> {
-    let metadata = fs::metadata(entry_path).map_err(|error| {
-        ApiError::new(
-            "provider_not_found",
-            format!("cannot read {}: {error}", entry_path.display()),
-        )
-    })?;
-    let executable = {
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            metadata.permissions().mode() & 0o111 != 0
+    let transport = provider.transport.as_deref().unwrap_or("exec");
+    let mut command = if transport == "app_process" {
+        let class = provider
+            .class
+            .as_deref()
+            .ok_or_else(|| ApiError::new("invalid_provider", "app_process provider requires class"))?;
+        let classpath = provider
+            .classpath
+            .as_deref()
+            .ok_or_else(|| ApiError::new("invalid_provider", "app_process provider requires classpath"))?;
+        let classpath_path = if Path::new(classpath).is_absolute() {
+            Path::new(classpath).to_path_buf()
+        } else {
+            module_dir.join(classpath)
+        };
+        if !classpath_path.is_file() {
+            return Err(ApiError::new(
+                "provider_not_found",
+                format!("cannot read {}", classpath_path.display()),
+            ));
         }
-        #[cfg(not(unix))]
-        {
-            true
-        }
-    };
-
-    let mut command = if executable {
-        Command::new(entry_path)
-    } else {
-        let mut value = Command::new("sh");
-        value.arg(entry_path);
+        let mut value = Command::new("app_process");
+        value.arg("/system/bin").arg(class).env("CLASSPATH", classpath_path);
         value
+    } else if transport == "exec" {
+        let metadata = fs::metadata(entry_path).map_err(|error| {
+            ApiError::new(
+                "provider_not_found",
+                format!("cannot read {}: {error}", entry_path.display()),
+            )
+        })?;
+        let executable = {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                metadata.permissions().mode() & 0o111 != 0
+            }
+            #[cfg(not(unix))]
+            {
+                true
+            }
+        };
+        let mut value = if executable {
+            Command::new(entry_path)
+        } else {
+            let mut value = Command::new("sh");
+            value.arg(entry_path);
+            value
+        };
+        value
+    } else {
+        return Err(ApiError::new(
+            "invalid_provider",
+            format!("unsupported provider transport: {transport}"),
+        ));
     };
     command
         .arg(capability)
@@ -204,15 +236,16 @@ pub fn call_capability(
             ),
         ));
     }
-    let timeout = registry
+    let provider = registry
         .module(&selection.provider.module)
         .and_then(|module| module.manifest.provides.get(capability))
-        .map(timeout_from_provider)
-        .unwrap_or(PROVIDER_TIMEOUT);
+        .ok_or_else(|| ApiError::new("provider_not_found", "provider metadata not found"))?;
+    let timeout = timeout_from_provider(provider);
     invoke_provider(
         registry,
         &selection.entry_path,
         &selection.module_dir,
+        provider,
         &selection.provider.module,
         capability,
         method,
@@ -262,6 +295,7 @@ pub fn call_module_capability(
         registry,
         &entry_path,
         &module.dir,
+        provider,
         module_id,
         capability,
         method,

@@ -125,6 +125,19 @@
         },
         "version": {
           "type": "string"
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "exec",
+            "app_process"
+          ]
+        },
+        "classpath": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
         }
       },
       "additionalProperties": true
