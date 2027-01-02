@@ -504,6 +504,38 @@ pub fn event_page(filter: &Value) -> Result<Value, ProviderError> {
 pub fn task_page(filter: &Value) -> Result<Value, ProviderError> {
     execute(api_command().arg("tasks.page").arg(filter.to_string()))
 }
+
+pub fn get_menu(group: &str, page: Option<&str>) -> Result<Value, ProviderError> {
+    execute(api_command().arg("menu.get").arg(group).args(page))
+}
+
+pub fn list_apps(module: &str) -> Result<Value, ProviderError> {
+    execute(api_command().arg("apps.list").arg(module))
+}
+
+pub fn app_detail(module: &str, package_name: &str) -> Result<Value, ProviderError> {
+    execute(api_command().arg("apps.detail").arg(module).arg(package_name))
+}
+
+pub fn module_status(module: &str) -> Result<Value, ProviderError> {
+    execute(api_command().arg("status.get").arg(module))
+}
+
+pub fn read_logs(module: &str, extra: &[String]) -> Result<Value, ProviderError> {
+    execute(api_command().arg("logs.read").arg(module).args(extra))
+}
+
+pub fn export_backup(module: &str, extra: &[String]) -> Result<Value, ProviderError> {
+    execute(api_command().arg("backup.export").arg(module).args(extra))
+}
+
+pub fn check_update(module: &str) -> Result<Value, ProviderError> {
+    execute(api_command().arg("update.check").arg(module))
+}
+
+pub fn list_hooks() -> Result<Value, ProviderError> {
+    execute(api_command().arg("hooks.list"))
+}
 // END GENERATED COMMANDS
 
 pub fn set_metrics_enabled(enabled: bool) -> Result<Value, ProviderError> {
@@ -692,6 +724,32 @@ mod tests {
         assert_eq!(reply.commit, None);
         assert!(typed::ConfigChange::try_from(json!({"revision":1,"changed":false,"commit":1}))
             .is_err());
+    }
+
+    #[test]
+    fn component_models_preserve_dynamic_values_and_check_the_wrapper() {
+        let mut row = json!({"capability":"status","method":"get","provider":"demo","data":null});
+        for data in [Value::Null, json!(false), json!(7), json!("text"), json!([1]), json!({"x":1})]
+        {
+            row["data"] = data.clone();
+            let reply = typed::ProviderReply::try_from(row.clone()).unwrap();
+            assert_eq!(reply.provider, "demo");
+            assert_eq!(reply.data, data);
+        }
+        for key in ["capability", "method", "provider", "data"] {
+            let mut missing = row.clone();
+            missing.as_object_mut().unwrap().remove(key);
+            assert_eq!(
+                typed::ProviderReply::try_from(missing).unwrap_err().code,
+                "invalid_api_response"
+            );
+        }
+        let menu = json!({"group":"sample","page":"","sections":[{"kind":"page-header"}]});
+        assert_eq!(typed::MenuPage::try_from(menu).unwrap().sections[0]["kind"], "page-header");
+        let hooks = json!({"hooks":[{"module":"demo","point":"example","capability":"sample",
+            "method":"get","priority":-2}]});
+        assert_eq!(typed::HookList::try_from(hooks).unwrap().hooks[0].priority, -2);
+        assert!(typed::HookList::try_from(json!({"hooks":[{}]})).is_err());
     }
 
     #[test]

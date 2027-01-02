@@ -272,7 +272,7 @@ $API capability.resolve status
 
 ### 模块显示 API 版本无效
 
-WebUI 的模块列表需要 `apiVersion` 字段；适配层会从当前 API 模块记录补上。模块 manifest 本身仍使用 `api: 1`。
+WebUI 读取 `modules.list` 返回的 `apiVersion`。请检查模块清单的 `api` 是否为 1，查看记录中的 `errors` 了解解析失败原因。
 
 ### 模块 id 与目录不一致
 
@@ -286,7 +286,7 @@ manifest id <id> does not match directory <dir>
 
 ### 作者、描述为空
 
-当前 API 的模块记录不直接包含 `module.prop` 的作者和描述；WebUI 从模块目录读取这些字段。若目录名与 id 不一致，需要先根据真实目录读取。
+WebUI 使用 `modules.list` 返回的 `author` 和 `description`。请检查模块安装目录下 `module.prop` 中的同名字段，然后刷新模块列表。
 
 ### provider 返回无法解析的数据
 

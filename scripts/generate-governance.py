@@ -79,9 +79,16 @@ def validate(commands):
             seen["command"].add(alias)
         if "legacyExtra" in row and row["legacyExtra"] is not True:
             raise ValueError(f"{key}: invalid legacyExtra flag")
-        if "legacyArityError" in row and (not isinstance(row["legacyArityError"], str)
-                or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 ]{0,95}", row["legacyArityError"])):
-            raise ValueError(f"{key}: invalid legacy arity message")
+        if "legacyArityError" in row:
+            messages = row["legacyArityError"]
+            if isinstance(messages, str):
+                messages = [messages]
+            elif (not isinstance(messages, list) or not row.get("legacyExtra")
+                  or len(messages) != sum(not optional(a) for a in row["args"])):
+                raise ValueError(f"{key}: expected one error per missing argument")
+            if not messages or any(not isinstance(m, str) or not re.fullmatch(
+                    r"[a-zA-Z0-9][a-zA-Z0-9 ]{0,95}", m) for m in messages):
+                raise ValueError(f"{key}: invalid legacy arity message")
         if "sdkGuard" in row and (row["sdkGuard"] != "snapshot" or row["args"] != [
                 {"name":"module","type":"text"}, {"name":"snapshot","type":"object"},
                 {"name":"changes","type":"object"}]):
@@ -153,8 +160,10 @@ def cli_entry(row):
     params.extend(cli_argument(a,i) for i,a in enumerate(args,1))
     binding = "args" if args else "_"
     names = "|".join(json.dumps(name) for name in [row["command"], *row.get("aliases", [])])
-    message = f'Some("{row["legacyArityError"]}")' if "legacyArityError" in row else "None"
-    return (f'{names}=> Command{{min:{minimum},max:{maximum},arity_error:{message},'
+    messages = row.get("legacyArityError", [])
+    if isinstance(messages, str):
+        messages = [messages]
+    return (f'{names}=> Command{{min:{minimum},max:{maximum},arity_errors:&{json.dumps(messages)},'
             f'handler:|{binding}|{row["handler"]}({",".join(params)})}},\n')
 
 
@@ -327,12 +336,6 @@ pub fn find(key:&str)->Option<Command>{
     kotlin = "".join(kotlin_method(row) for row in commands)
     response_spec = load("spec/responses.json")
     typed_rs, typed_kt, reference_doc = responses["bindings"](response_spec,commands,parameters)
-    # Use only the bundled definitions. Never interpolate JSON received from the CLI into script.
-    def web_map(key):
-        rows = [json.dumps([name,value],ensure_ascii=False) for name,value in response_spec[key].items()]
-        data = ",\n        ".join(rows).replace("<",r"\u003c")
-        return f"      const {key}ByName = new Map([\n        {data}\n      ]);\n"
-    emit("webroot/index.html","".join(web_map(key) for key in ("returns","models","errors")),"      ")
     emit("crates/native-sdk/src/typed.rs",rustfmt(typed_rs),"")
     emit("android-sdk/src/main/java/org/chiribana/api/native/ChiribanaTyped.kt",typed_kt,"    ")
     emit("docs/RESPONSES-REFERENCE.md",reference_doc)

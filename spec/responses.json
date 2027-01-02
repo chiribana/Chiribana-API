@@ -64,9 +64,21 @@
     "services.get": "ServiceInfo",
     "providers.health": "ProviderHealth",
     "events.page": "EventPage",
-    "tasks.page": "TaskPage"
+    "tasks.page": "TaskPage",
+    "menu.get": "MenuPage",
+    "apps.list": "ProviderReply",
+    "apps.detail": "ProviderReply",
+    "status.get": "ProviderReply",
+    "logs.read": "ProviderReply",
+    "backup.export": "ProviderReply",
+    "update.check": "ProviderReply",
+    "hooks.list": "HookList"
   },
   "models": {
+    "ProviderReply": {"capability": "string", "method": "string", "provider": "string", "data": "json"},
+    "MenuPage": {"group": "string", "page": "string", "sections": "object[]"},
+    "HookInfo": {"module": "string", "point": "string", "capability": "string", "method": "string", "priority": "int"},
+    "HookList": {"hooks": "HookInfo[]"},
     "CommandArgument": {"name": "string", "type": "string", "optional": "bool?", "default": "json?", "kotlin": "string?", "nonempty": "bool?"},
     "CommandInfo": {"command": "string", "args": "CommandArgument[]", "rust": "string", "kotlin": "string", "description": "string", "timeout": "uint?", "aliases": "string[]?", "legacyExtra": "bool?"},
     "CommandCatalog": {"scope": "string", "requiresRoot": "bool", "count": "uint", "commands": "CommandInfo[]"},

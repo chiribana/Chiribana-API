@@ -1,6 +1,6 @@
 # 模块调用权限、版本、依赖与方法契约
 
-八个只读命令沿用 API v1 信封，均需 root。签名、参数顺序和 SDK 名称见[生成的速查表](GOVERNANCE-REFERENCE.md)。运行状态页的“检查接口与权限”按需读取 governance.report。报告只检查本地声明，不执行 provider。
+八个只读命令沿用 API v1 信封，均需 root。签名、参数顺序和 SDK 名称见[生成的速查表](GOVERNANCE-REFERENCE.md)。用 `chiribana-api governance.report` 读取治理报告。报告只检查本地声明，不执行 provider。
 
 ## 示例
 

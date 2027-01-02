@@ -74,6 +74,27 @@ class CommandTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen["validate"]([sample | {"legacyArityError":'bad"input'}])
 
+    def test_component_queries_preserve_legacy_arguments(self):
+        rows = {r["command"]:r for r in inventory}
+        for name in ("menu.get", "apps.list", "apps.detail", "status.get", "update.check", "hooks.list"):
+            self.assertTrue(rows[name]["legacyExtra"])
+            self.assertIn("max:None", gen["cli_entry"](rows[name]))
+        for name in ("logs.read", "backup.export"):
+            row = rows[name]
+            self.assertIn("&args[2..]", gen["cli_entry"](row))
+            self.assertIn(".arg(module).args(extra)", gen["rust_method"](row))
+            self.assertIn("module, *extra", gen["kotlin_method"](row))
+        self.assertIn("page: String? = null", gen["kotlin_method"](rows["menu.get"]))
+        self.assertIn("packageName: String", gen["kotlin_method"](rows["apps.detail"]))
+
+    def test_legacy_errors_are_position_checked(self):
+        row = next(r for r in inventory if r["command"] == "apps.detail")
+        for invalid in [[], ["one"], ["a", "b", "c"], ["one", 0], ["a", 'bad"message']]:
+            with self.subTest(messages=invalid), self.assertRaises(ValueError):
+                gen["validate"]([row | {"legacyArityError":invalid}])
+        with self.assertRaises(ValueError):
+            gen["validate"]([{k:v for k,v in row.items() if k != "legacyExtra"}])
+
     def test_snapshot_guard_and_argument_types(self):
         rows = {r["command"]:r for r in inventory}
         commit = rows["config.commit"]

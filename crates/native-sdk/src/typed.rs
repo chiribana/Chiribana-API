@@ -194,6 +194,110 @@ pub fn error_code(code: &str) -> Option<ErrorCode> {
 }
 
 #[derive(Debug, Clone)]
+pub struct ProviderReply {
+    pub capability: String,
+    pub method: String,
+    pub provider: String,
+    pub data: Value,
+}
+
+impl Decode for ProviderReply {
+    fn decode(value: Value) -> Option<Self> {
+        let mut row = Object::decode(value)?;
+        Some(Self {
+            capability: Decode::field(&mut row, "capability")?,
+            method: Decode::field(&mut row, "method")?,
+            provider: Decode::field(&mut row, "provider")?,
+            data: Decode::field(&mut row, "data")?,
+        })
+    }
+}
+
+impl TryFrom<Value> for ProviderReply {
+    type Error = ProviderError;
+    fn try_from(value: Value) -> Result<Self, Self::Error> {
+        Self::decode(value)
+            .ok_or_else(|| ProviderError::new("invalid_api_response", "Expected ProviderReply"))
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct MenuPage {
+    pub group: String,
+    pub page: String,
+    pub sections: Vec<Object>,
+}
+
+impl Decode for MenuPage {
+    fn decode(value: Value) -> Option<Self> {
+        let mut row = Object::decode(value)?;
+        Some(Self {
+            group: Decode::field(&mut row, "group")?,
+            page: Decode::field(&mut row, "page")?,
+            sections: Decode::field(&mut row, "sections")?,
+        })
+    }
+}
+
+impl TryFrom<Value> for MenuPage {
+    type Error = ProviderError;
+    fn try_from(value: Value) -> Result<Self, Self::Error> {
+        Self::decode(value)
+            .ok_or_else(|| ProviderError::new("invalid_api_response", "Expected MenuPage"))
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct HookInfo {
+    pub module: String,
+    pub point: String,
+    pub capability: String,
+    pub method: String,
+    pub priority: i64,
+}
+
+impl Decode for HookInfo {
+    fn decode(value: Value) -> Option<Self> {
+        let mut row = Object::decode(value)?;
+        Some(Self {
+            module: Decode::field(&mut row, "module")?,
+            point: Decode::field(&mut row, "point")?,
+            capability: Decode::field(&mut row, "capability")?,
+            method: Decode::field(&mut row, "method")?,
+            priority: Decode::field(&mut row, "priority")?,
+        })
+    }
+}
+
+impl TryFrom<Value> for HookInfo {
+    type Error = ProviderError;
+    fn try_from(value: Value) -> Result<Self, Self::Error> {
+        Self::decode(value)
+            .ok_or_else(|| ProviderError::new("invalid_api_response", "Expected HookInfo"))
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct HookList {
+    pub hooks: Vec<HookInfo>,
+}
+
+impl Decode for HookList {
+    fn decode(value: Value) -> Option<Self> {
+        let mut row = Object::decode(value)?;
+        Some(Self { hooks: Decode::field(&mut row, "hooks")? })
+    }
+}
+
+impl TryFrom<Value> for HookList {
+    type Error = ProviderError;
+    fn try_from(value: Value) -> Result<Self, Self::Error> {
+        Self::decode(value)
+            .ok_or_else(|| ProviderError::new("invalid_api_response", "Expected HookList"))
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct CommandArgument {
     pub name: String,
     pub r#type: String,
@@ -2610,5 +2714,37 @@ pub fn event_page(filter: &Value) -> Result<EventPage, ProviderError> {
 
 pub fn task_page(filter: &Value) -> Result<TaskPage, ProviderError> {
     super::task_page(filter)?.try_into()
+}
+
+pub fn get_menu(group: &str, page: Option<&str>) -> Result<MenuPage, ProviderError> {
+    super::get_menu(group, page)?.try_into()
+}
+
+pub fn list_apps(module: &str) -> Result<ProviderReply, ProviderError> {
+    super::list_apps(module)?.try_into()
+}
+
+pub fn app_detail(module: &str, package_name: &str) -> Result<ProviderReply, ProviderError> {
+    super::app_detail(module, package_name)?.try_into()
+}
+
+pub fn module_status(module: &str) -> Result<ProviderReply, ProviderError> {
+    super::module_status(module)?.try_into()
+}
+
+pub fn read_logs(module: &str, extra: &[String]) -> Result<ProviderReply, ProviderError> {
+    super::read_logs(module, extra)?.try_into()
+}
+
+pub fn export_backup(module: &str, extra: &[String]) -> Result<ProviderReply, ProviderError> {
+    super::export_backup(module, extra)?.try_into()
+}
+
+pub fn check_update(module: &str) -> Result<ProviderReply, ProviderError> {
+    super::check_update(module)?.try_into()
+}
+
+pub fn list_hooks() -> Result<HookList, ProviderError> {
+    super::list_hooks()?.try_into()
 }
 // END GENERATED COMMANDS

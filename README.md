@@ -20,7 +20,6 @@ Chiribana API v1 的原创代码、SDK、协议规范与文档沿用 [Apache-2.0
 
 - [类型化请求与日志、事件、任务分页](docs/REQUESTS.md) · [SDK 兼容性检查](docs/COMMANDS.md#sdk-兼容性检查)
 - [Rust 与 Kotlin 类型化返回值](docs/RESPONSES.md) · [返回模型与错误码速查](docs/RESPONSES-REFERENCE.md)
-- [WebUI 公共管理命令目录](docs/WEBUI.md#公共管理命令目录)，支持按分组、参数和 SDK 名称查阅
 - [管理命令注册与参数规则](docs/COMMANDS.md) · [完整注册表速查](docs/COMMANDS-REFERENCE.md)
 
 - [跨模块结构化日志搜索](docs/DATA.md#跨模块搜索)
@@ -40,7 +39,7 @@ Chiribana API v1 的原创代码、SDK、协议规范与文档沿用 [Apache-2.0
 - 支持全局 `capability.call` 和 provider 解析
 - 事件 `emit`、`queue`、`dispatch` 和模块 `events.poll`
 - 公共组件查询：配置、菜单、应用、日志、备份、更新、状态
-- WebUI：模块列表、模块详情、关于页
+- WebUI 提供模块列表、模块详情、手动检查更新和关于页
 - 跟随系统深色 / 浅色主题的 WebUI
 
 ## 快速开始

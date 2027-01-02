@@ -641,5 +641,90 @@
     "rust": "task_page",
     "kotlin": "taskPage",
     "description": "按编号降序读取一页已保存的任务概要，不触发任务恢复"
+  },
+  {
+    "command": "menu.get",
+    "handler": "management::menu",
+    "registry": true,
+    "args": [{"name": "group", "type": "raw"}, {"name": "page", "type": "raw", "optional": true}],
+    "rust": "get_menu",
+    "kotlin": "getMenu",
+    "description": "读取分组菜单或模块页面，部分页面会查询提供方",
+    "legacyExtra": true,
+    "legacyArityError": "group id is required"
+  },
+  {
+    "command": "apps.list",
+    "handler": "chiribana_apps::list",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}],
+    "rust": "list_apps",
+    "kotlin": "listApps",
+    "description": "读取模块提供的应用列表",
+    "legacyExtra": true,
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "apps.detail",
+    "handler": "chiribana_apps::detail",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}, {"name": "package_name", "type": "raw", "kotlin": "packageName"}],
+    "rust": "app_detail",
+    "kotlin": "appDetail",
+    "description": "读取模块提供的应用详情",
+    "legacyExtra": true,
+    "legacyArityError": ["module id is required", "package is required"]
+  },
+  {
+    "command": "status.get",
+    "handler": "management::module_status",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}],
+    "rust": "module_status",
+    "kotlin": "moduleStatus",
+    "description": "查询模块状态，返回提供方及原始数据",
+    "legacyExtra": true,
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "logs.read",
+    "handler": "chiribana_logs::read",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}, {"name": "extra", "type": "rest"}],
+    "rust": "read_logs",
+    "kotlin": "readLogs",
+    "description": "读取模块原生日志，保留附加参数",
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "backup.export",
+    "handler": "chiribana_backup::export",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}, {"name": "extra", "type": "rest"}],
+    "rust": "export_backup",
+    "kotlin": "exportBackup",
+    "description": "导出模块原生备份，保留附加参数",
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "update.check",
+    "handler": "chiribana_update::check",
+    "registry": true,
+    "args": [{"name": "module", "type": "raw"}],
+    "rust": "check_update",
+    "kotlin": "checkUpdate",
+    "description": "查询模块更新信息",
+    "legacyExtra": true,
+    "legacyArityError": "module id is required"
+  },
+  {
+    "command": "hooks.list",
+    "handler": "management::list_hooks",
+    "registry": true,
+    "args": [],
+    "rust": "list_hooks",
+    "kotlin": "listHooks",
+    "description": "列出清单声明的扩展点，不调用提供方",
+    "legacyExtra": true
   }
 ]

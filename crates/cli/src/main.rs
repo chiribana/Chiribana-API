@@ -1,7 +1,6 @@
 mod command_table;
 mod diagnostics;
 mod management;
-use chiribana_apps as apps_component;
 use chiribana_backup as backup_component;
 use chiribana_config as config_component;
 use chiribana_core::contract::{write_data, write_error, ApiError};
@@ -13,8 +12,6 @@ use chiribana_core::registry::Registry;
 use chiribana_core::{metrics, services, system, tasks};
 use chiribana_events as events_component;
 use chiribana_logs as logs_component;
-use chiribana_menu as menu_component;
-use chiribana_update as update_component;
 use serde_json::{json, Value};
 use std::env;
 use std::fs;
@@ -216,50 +213,6 @@ fn run(args: Vec<String>) -> Result<Value, ApiError> {
             let registry = load_registry()?;
             config_component::restore_defaults(&registry, module)
         }
-        "menu.get" => {
-            require_root()?;
-            let group = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "group id is required"))?;
-            let page = args.get(2).map(String::as_str).unwrap_or("");
-            let registry = load_registry()?;
-            menu_component::get(&registry, group, page)
-        }
-        "apps.list" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            apps_component::list(&registry, module)
-        }
-        "apps.detail" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let package = args
-                .get(2)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "package is required"))?;
-            let registry = load_registry()?;
-            apps_component::detail(&registry, module, package)
-        }
-        "status.get" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            call_module_capability(&registry, module, "status", "get", &[])
-        }
-        "logs.read" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            logs_component::read(&registry, module, &args[2..])
-        }
         "logs.clear" => {
             require_root()?;
             let module = args
@@ -268,14 +221,6 @@ fn run(args: Vec<String>) -> Result<Value, ApiError> {
             let registry = load_registry()?;
             logs_component::clear(&registry, module)
         }
-        "backup.export" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            backup_component::export(&registry, module, &args[2..])
-        }
         "backup.restore" => {
             require_root()?;
             let module = args
@@ -283,14 +228,6 @@ fn run(args: Vec<String>) -> Result<Value, ApiError> {
                 .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
             let registry = load_registry()?;
             backup_component::restore(&registry, module, &args[2..])
-        }
-        "update.check" => {
-            require_root()?;
-            let module = args
-                .get(1)
-                .ok_or_else(|| ApiError::new("invalid_arguments", "module id is required"))?;
-            let registry = load_registry()?;
-            update_component::check(&registry, module)
         }
         "events.poll" => {
             require_root()?;
@@ -325,11 +262,6 @@ fn run(args: Vec<String>) -> Result<Value, ApiError> {
             require_root()?;
             let registry = load_registry()?;
             core_events::dispatch_event(&registry, args.get(1).map(String::as_str))
-        }
-        "hooks.list" => {
-            require_root()?;
-            let registry = load_registry()?;
-            Ok(core_hooks::list(&registry))
         }
         "hooks.invoke" => {
             require_root()?;

@@ -14,6 +14,12 @@ Rust 的 `typed::get_module` 与 Kotlin 的 `ChiribanaTyped.getModule` 返回 Mo
 
 查询提供方状态可使用 `typed::provider_health(None)` 或 `ChiribanaTyped.providerHealth()`。提供能力名称时仅返回匹配项。ProviderInfo 的 JSON 字段 `class` 对应 Rust 的 `class` 和 Kotlin 的 `className`，避免与 JVM 的 getClass 冲突。字段缺失或为 null 时保留为空。旧版 CLI 可能支持查询命令但没有在管理目录列出它们。
 
+## 组件查询结果
+
+`apps.list`、`apps.detail`、`status.get`、`logs.read`、`backup.export` 和 `update.check` 的成功响应在外层 `data` 中返回 `ProviderReply`。其中 `capability`、`method` 和 `provider` 标识本次调用，内层 `data` 保留提供方返回的任意 JSON 值。显式的 JSON `null` 有效，缺少该字段则解码失败。
+
+`menu.get` 返回 `MenuPage`，`hooks.list` 返回包含 `HookInfo` 的 `HookList`。完整字段见[返回速查](RESPONSES-REFERENCE.md)。
+
 ## Rust
 
 ~~~rust

@@ -12,7 +12,7 @@ Rust SDK 调用 commands_list()，Kotlin SDK 调用 commandsList()。命令需�
 
 响应仍使用 API v1 信封。data 中的 scope 为 management，requiresRoot 为 true，count 等于 commands 的长度。每项含 command、args、rust、kotlin、description。可选 timeout 表示 Kotlin 进程的等待秒数，默认 65。目录不包含内部处理函数或模块状态。命令是否登记不能证明某个模块可用。命令目录只涵盖已迁移的管理入口，其他命令仍按各自的协议使用。不要据此自动执行命令，部分入口会写入状态、触发调度或访问提供方。
 
-在 [WebUI 运行状态页](WEBUI.md#公共管理命令目录)可以按分组或关键字查阅同一份目录。aliases 是同一命令接受的其他名称，不单独计数。legacyExtra 为 true 时，旧 CLI 调用在已声明参数之后传入的额外实参会被忽略。新调用应遵循速查表的参数顺序和数量。
+aliases 是同一命令接受的其他名称，不单独计数。legacyExtra 为 true 时，旧 CLI 调用在已声明参数之后传入的额外实参会被忽略。新调用应遵循速查表的参数顺序和数量。
 
 ## 只读发现命令
 
@@ -26,6 +26,14 @@ Rust SDK 调用 commands_list()，Kotlin SDK 调用 commandsList()。命令需�
 | `providers.health` | 提供方声明和入口可用性 | 省略参数列出全部，空字符串作为实际筛选条件，available 不代表实时健康状态 |
 
 除 `services.get` 外，这些命令沿用旧 CLI 对尾部额外参数的处理。新 SDK 按表中签名调用。完整的 SDK 名称见[管理命令速查](COMMANDS-REFERENCE.md)。
+
+## 组件查询
+
+以下八个原有入口也通过管理命令注册表分派。命令需要 root，参数和返回值沿用 API v1。
+
+- `menu.get` 接受分组 ID 和可选页面名。省略页面名时使用空字符串。部分页面会查询提供方。`hooks.list` 只列出扩展点声明。
+- `apps.list`、`apps.detail`、`status.get` 和 `update.check` 查询指定模块。缺少模块 ID 时返回 `invalid_arguments` 和 `module id is required`。`apps.detail` 若仅缺少包名，则消息为 `package is required`。
+- `logs.read` 和 `backup.export` 将模块 ID 后的参数按原顺序传给提供方。其余六条命令忽略末尾的额外参数。
 
 ## 配置、任务与事件
 
@@ -55,15 +63,15 @@ default 是 CLI 和 Kotlin 的省略值，Rust 对这些参数沿用原有显式
 
 ## 错误与兼容性
 
-- 统一分派先检查 root，再检查实参数量。除标有 legacyExtra 的尾部兼容情形外，参数数量不符时返回 invalid_arguments。消息包含期望数量范围与实际数量，不回显参数内容。解析失败和业务错误由对应层返回。
+- 统一分派先检查 root，再检查实参数量。除标有 legacyExtra 的尾部兼容情形外，参数数量不符时返回 invalid_arguments。除保留旧消息的命令外，消息包含期望数量范围与实际数量，不回显参数内容。解析失败和业务错误由对应层返回。
 - dashboard.snapshot、dashboard.runtime、diagnostics.summary、services.plan 以及五条 metrics 命令过去会把多余参数误报为 method_not_found。新版本对这些情况返回 invalid_arguments。未识别的命令仍返回 method_not_found。调用方请按错误码处理。
 - 日志级别、修订号冲突、存储配额、备份完整性等仍由相应组件检查，保留专用错误码。backup.verify 只校验传入的归档和模块 ID，不再依赖加载设备上的模块目录。
 - 新增两套 SDK 的目录查询、日志导出、末尾日志、统计开关和前台调度包装。旧 set_metrics_enabled 与 setMetricsEnabled 保留，内部调用新的开关方法。Kotlin 的备份应用等待上限仍为 180 秒，前台调度上限为 365 秒，调度参数范围仍为 1 至 300 秒。
-- 日志与备份的旧式透传命令保留原分派。公共命令的参数与模块内的方法契约是不同接口。contracts.diff 比较提供方声明，不比较 CLI 名称或 SDK 签名。
+- 日志与备份仍保留原生参数。公共命令的参数与模块内的方法契约是不同接口。contracts.diff 比较提供方声明，不比较 CLI 名称或 SDK 签名。
 
 ## 开发流程
 
-每条登记命令还要在 spec/responses.json 的 returns 中引用对应的返回模型。models 定义原始字段与嵌套结构，errors 定义常见错误。生成器检查命令覆盖、模型引用、递归、字段名映射冲突和未使用定义，并同步生成 typed.rs、ChiribanaTyped.kt、WebUI 自带的类型目录及[返回速查](RESPONSES-REFERENCE.md)。保留生成区两端的注释。详见[SDK 使用说明](RESPONSES.md)。
+每条登记命令还要在 spec/responses.json 的 returns 中引用对应的返回模型。models 定义原始字段与嵌套结构，errors 定义常见错误。生成器检查命令覆盖、模型引用、递归、字段名映射冲突和未使用定义，并同步生成 typed.rs、ChiribanaTyped.kt及[返回速查](RESPONSES-REFERENCE.md)。保留生成区两端的注释。详见[SDK 使用说明](RESPONSES.md)。
 
 在 spec/commands.json 中维护命令名、参数、描述、Rust 与 Kotlin 方法名。handler 指向静态 Rust 函数。registry 决定是否向其注入当前模块注册表。若组件签名需要适配，在 crates/cli/src/management.rs 添加小型适配函数。标记 governance 的条目还会生成兼容文件 spec/governance.json 和独立治理速查。
 
@@ -81,7 +89,7 @@ node scripts/webui-smoke.mjs
 
 生成器检查重复标识、手写 SDK 方法重名、与旧分派冲突的命令名和别名、可选参数顺序、默认值类型及可变参数位置。更新声明后还需对照真实组件返回结构和错误行为进行测试。已注册命令在编译时绑定，不支持运行时加载任意处理函数。
 
-迁移时同步移除 `main.rs` 的对应 match 分支和 `spec/cli-scopes.json` 中的名称。生成器按当前 Rust 源码格式检查保留分派的每个名称恰好归类一次。此表供维护和文档使用，不改变权限或调用路径。内部字段 `legacyArityError` 仅用于保留旧版参数数量错误消息，不通过 `commands.list` 输出。
+迁移时同步移除 `main.rs` 的对应 match 分支和 `spec/cli-scopes.json` 中的名称。生成器按当前 Rust 源码格式检查保留分派的每个名称恰好归类一次。此表供维护和文档使用，不改变权限或调用路径。内部字段 `legacyArityError` 仅用于保留旧版参数数量错误消息，不通过 `commands.list` 输出。可填写一条通用消息，或为忽略额外参数的命令按必填参数顺序逐项填写缺参消息。
 
 ## SDK 兼容性检查
 

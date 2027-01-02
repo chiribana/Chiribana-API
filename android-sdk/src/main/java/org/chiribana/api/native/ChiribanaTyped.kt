@@ -92,6 +92,68 @@ object ChiribanaTyped {
     @JvmStatic
     fun errorCode(code: String): ErrorCode? = ErrorCode.values().firstOrNull { it.code == code }
 
+    data class ProviderReply(
+        val capability: String,
+        val method: String,
+        val provider: String,
+        val data: Any,
+    ) {
+        companion object {
+            @JvmStatic
+            fun fromJson(row: JSONObject): ProviderReply = ProviderReply(
+                capability = text(row.opt("capability")),
+                method = text(row.opt("method")),
+                provider = text(row.opt("provider")),
+                data = jsonValue(row.opt("data")),
+            )
+        }
+    }
+
+    data class MenuPage(
+        val group: String,
+        val page: String,
+        val sections: List<JSONObject>,
+    ) {
+        companion object {
+            @JvmStatic
+            fun fromJson(row: JSONObject): MenuPage = MenuPage(
+                group = text(row.opt("group")),
+                page = text(row.opt("page")),
+                sections = items(row.opt("sections")) { v0 -> obj(v0) },
+            )
+        }
+    }
+
+    data class HookInfo(
+        val module: String,
+        val point: String,
+        val capability: String,
+        val method: String,
+        val priority: Long,
+    ) {
+        companion object {
+            @JvmStatic
+            fun fromJson(row: JSONObject): HookInfo = HookInfo(
+                module = text(row.opt("module")),
+                point = text(row.opt("point")),
+                capability = text(row.opt("capability")),
+                method = text(row.opt("method")),
+                priority = integer(row.opt("priority")),
+            )
+        }
+    }
+
+    data class HookList(
+        val hooks: List<HookInfo>,
+    ) {
+        companion object {
+            @JvmStatic
+            fun fromJson(row: JSONObject): HookList = HookList(
+                hooks = items(row.opt("hooks")) { v0 -> HookInfo.fromJson(obj(v0)) },
+            )
+        }
+    }
+
     data class CommandArgument(
         val name: String,
         val type: String,
@@ -1669,5 +1731,37 @@ object ChiribanaTyped {
     @JvmStatic
     fun taskPage(filter: JSONObject): TaskPage =
         TaskPage.fromJson(ChiribanaNative.taskPage(filter))
+
+    @JvmStatic
+    fun getMenu(group: String, page: String? = null): MenuPage =
+        MenuPage.fromJson(ChiribanaNative.getMenu(group, page))
+
+    @JvmStatic
+    fun listApps(module: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.listApps(module))
+
+    @JvmStatic
+    fun appDetail(module: String, packageName: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.appDetail(module, packageName))
+
+    @JvmStatic
+    fun moduleStatus(module: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.moduleStatus(module))
+
+    @JvmStatic
+    fun readLogs(module: String, vararg extra: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.readLogs(module, *extra))
+
+    @JvmStatic
+    fun exportBackup(module: String, vararg extra: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.exportBackup(module, *extra))
+
+    @JvmStatic
+    fun checkUpdate(module: String): ProviderReply =
+        ProviderReply.fromJson(ChiribanaNative.checkUpdate(module))
+
+    @JvmStatic
+    fun listHooks(): HookList =
+        HookList.fromJson(ChiribanaNative.listHooks())
     // END GENERATED COMMANDS
 }

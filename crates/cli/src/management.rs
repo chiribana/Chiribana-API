@@ -13,7 +13,7 @@ type Reply = Result<Value, ApiError>;
 pub struct Command {
     pub min: usize,
     pub max: Option<usize>,
-    pub arity_error: Option<&'static str>,
+    pub arity_errors: &'static [&'static str],
     pub handler: fn(&[String]) -> Reply,
 }
 
@@ -26,7 +26,9 @@ impl Command {
 
     fn validate_count(&self, n: usize) -> Result<(), ApiError> {
         if n < self.min || self.max.is_some_and(|max| n > max) {
-            if let Some(message) = self.arity_error {
+            // A single message covers both too few and too many arguments.
+            // Multiple messages are indexed by the first missing argument.
+            if let Some(&message) = self.arity_errors.get(n).or_else(|| self.arity_errors.first()) {
                 return Err(ApiError::new("invalid_arguments", message));
             }
             let expected = match self.max {
@@ -71,6 +73,18 @@ pub fn get_module(r: &Registry, module: &str) -> Reply {
 
 pub fn list_groups(r: &Registry) -> Reply {
     Ok(groups_snapshot(r))
+}
+
+pub fn menu(r: &Registry, group: &str, page: Option<&str>) -> Reply {
+    chiribana_menu::get(r, group, page.unwrap_or_default())
+}
+
+pub fn module_status(r: &Registry, module: &str) -> Reply {
+    chiribana_core::provider::call_module_capability(r, module, "status", "get", &[])
+}
+
+pub fn list_hooks(r: &Registry) -> Reply {
+    Ok(chiribana_core::hooks::list(r))
 }
 
 pub fn get_group(r: &Registry, group: &str) -> Reply {
@@ -335,6 +349,14 @@ mod tests {
             ("groups.get", 0, "group id is required"),
             ("services.get", 0, "expected one module id"),
             ("services.get", 2, "expected one module id"),
+            ("menu.get", 0, "group id is required"),
+            ("apps.list", 0, "module id is required"),
+            ("apps.detail", 0, "module id is required"),
+            ("apps.detail", 1, "package is required"),
+            ("status.get", 0, "module id is required"),
+            ("logs.read", 0, "module id is required"),
+            ("backup.export", 0, "module id is required"),
+            ("update.check", 0, "module id is required"),
         ] {
             let cmd = find(key).unwrap();
             let err = cmd.validate_count(n).unwrap_err();

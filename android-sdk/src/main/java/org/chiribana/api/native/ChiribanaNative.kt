@@ -459,6 +459,38 @@ object ChiribanaNative {
     @JvmStatic
     fun taskPage(filter: JSONObject): JSONObject =
         call("tasks.page", filter.toString())
+
+    @JvmStatic
+    fun getMenu(group: String, page: String? = null): JSONObject =
+        call(*listOfNotNull("menu.get", group, page).toTypedArray())
+
+    @JvmStatic
+    fun listApps(module: String): JSONObject =
+        call("apps.list", module)
+
+    @JvmStatic
+    fun appDetail(module: String, packageName: String): JSONObject =
+        call("apps.detail", module, packageName)
+
+    @JvmStatic
+    fun moduleStatus(module: String): JSONObject =
+        call("status.get", module)
+
+    @JvmStatic
+    fun readLogs(module: String, vararg extra: String): JSONObject =
+        call("logs.read", module, *extra)
+
+    @JvmStatic
+    fun exportBackup(module: String, vararg extra: String): JSONObject =
+        call("backup.export", module, *extra)
+
+    @JvmStatic
+    fun checkUpdate(module: String): JSONObject =
+        call("update.check", module)
+
+    @JvmStatic
+    fun listHooks(): JSONObject =
+        call("hooks.list")
     // END GENERATED COMMANDS
 
     @JvmStatic

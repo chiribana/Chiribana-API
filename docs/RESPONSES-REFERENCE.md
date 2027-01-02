@@ -69,6 +69,14 @@
 | providers.health | provider_health | providerHealth | [ProviderHealth](#providerhealth) |
 | events.page | event_page | eventPage | [EventPage](#eventpage) |
 | tasks.page | task_page | taskPage | [TaskPage](#taskpage) |
+| menu.get | get_menu | getMenu | [MenuPage](#menupage) |
+| apps.list | list_apps | listApps | [ProviderReply](#providerreply) |
+| apps.detail | app_detail | appDetail | [ProviderReply](#providerreply) |
+| status.get | module_status | moduleStatus | [ProviderReply](#providerreply) |
+| logs.read | read_logs | readLogs | [ProviderReply](#providerreply) |
+| backup.export | export_backup | exportBackup | [ProviderReply](#providerreply) |
+| update.check | check_update | checkUpdate | [ProviderReply](#providerreply) |
+| hooks.list | list_hooks | listHooks | [HookList](#hooklist) |
 
 ## 常见错误
 
@@ -122,6 +130,39 @@
 ## 字段
 
 字段名沿用原始 JSON。问号表示可缺失或为 null，方括号表示数组。section 表示单项成功或失败。
+
+### ProviderReply
+
+~~~text
+capability  string
+method  string
+provider  string
+data  json
+~~~
+
+### MenuPage
+
+~~~text
+group  string
+page  string
+sections  object[]
+~~~
+
+### HookInfo
+
+~~~text
+module  string
+point  string
+capability  string
+method  string
+priority  int
+~~~
+
+### HookList
+
+~~~text
+hooks  HookInfo[]
+~~~
 
 ### CommandArgument
 

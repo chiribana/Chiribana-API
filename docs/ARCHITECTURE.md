@@ -402,7 +402,8 @@ API 的职责是返回明确的协议错误，不替模块解释业务状态。�
 WebUI 是公共展示层：
 
 ```text
-读取 modules.list / modules.get / system.info
+首页读取 modules.list，关于页读取 system.info
+按声明查询 status.get，手动检查更新时查询 update.check
 显示模块列表与模块详情
 显示 group、capability、提供接口、状态和警告
 不渲染第三方模块的业务页面

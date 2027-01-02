@@ -69,6 +69,14 @@
 | providers.health [capability:raw] | provider_health | providerHealth | 按可选能力筛选提供方及入口可用性，不执行探测（兼容旧调用，忽略末尾多余参数） |
 | events.page filter:document | event_page | eventPage | 按序号升序读取一页事件，可筛选名称和状态 |
 | tasks.page filter:document | task_page | taskPage | 按编号降序读取一页已保存的任务概要，不触发任务恢复 |
+| menu.get group:raw [page:raw] | get_menu | getMenu | 读取分组菜单或模块页面，部分页面会查询提供方（兼容旧调用，忽略末尾多余参数） |
+| apps.list module:raw | list_apps | listApps | 读取模块提供的应用列表（兼容旧调用，忽略末尾多余参数） |
+| apps.detail module:raw package_name:raw | app_detail | appDetail | 读取模块提供的应用详情（兼容旧调用，忽略末尾多余参数） |
+| status.get module:raw | module_status | moduleStatus | 查询模块状态，返回提供方及原始数据（兼容旧调用，忽略末尾多余参数） |
+| logs.read module:raw [extra:rest...] | read_logs | readLogs | 读取模块原生日志，保留附加参数 |
+| backup.export module:raw [extra:rest...] | export_backup | exportBackup | 导出模块原生备份，保留附加参数 |
+| update.check module:raw | check_update | checkUpdate | 查询模块更新信息（兼容旧调用，忽略末尾多余参数） |
+| hooks.list | list_hooks | listHooks | 列出清单声明的扩展点，不调用提供方（兼容旧调用，忽略末尾多余参数） |
 
 ## 保留原分派的命令
 
@@ -79,7 +87,7 @@
 | 权限条件不同的基础查询 | 3 | system.info、capabilities.list、debug.group |
 | 内部任务进程与进度上报 | 2 | tasks.worker、tasks.progress |
 | 实时服务探测与生命周期操作 | 5 | services.health、services.start、services.stop、services.reload、services.restart |
-| 沿用原有参数或返回约定的组件接口 | 15 | config.schema、config.values、config.set、config.apply、config.applied、config.restoreDefaults、menu.get、apps.list、apps.detail、status.get、logs.read、logs.clear、backup.export、backup.restore、update.check |
+| 沿用原有参数或返回约定的组件接口 | 8 | config.schema、config.values、config.set、config.apply、config.applied、config.restoreDefaults、logs.clear、backup.restore |
 | 事件生产、轮询与分发 | 4 | events.poll、events.emit、events.dispatchAsync、events.dispatch |
 | 动态路由、查询与调用 | 4 | providers.query、provider.call、capability.resolve、capability.call |
-| 扩展点与外置运行时诊断 | 5 | hooks.list、hooks.invoke、zygisk.status、zygisk.list、zygisk.plan |
+| 扩展点与外置运行时诊断 | 4 | hooks.invoke、zygisk.status、zygisk.list、zygisk.plan |

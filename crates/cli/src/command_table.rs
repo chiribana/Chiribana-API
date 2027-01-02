@@ -5,13 +5,13 @@ pub fn find(key: &str) -> Option<Command> {
         "permissions.audit" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::governance::audit(&super::load_registry()?),
         },
         "permissions.check" => Command {
             min: 3,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_core::governance::check(
                     &super::load_registry()?,
@@ -24,7 +24,7 @@ pub fn find(key: &str) -> Option<Command> {
         "versions.resolve" => Command {
             min: 3,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::versions_resolve(
                     &super::load_registry()?,
@@ -37,19 +37,19 @@ pub fn find(key: &str) -> Option<Command> {
         "dependencies.graph" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::dependencies::report(&super::load_registry()?),
         },
         "contracts.list" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::contracts::list(&super::load_registry()?),
         },
         "contracts.diff" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_core::contracts::diff(&super::load_registry()?, super::argument(args, 1)?)
             },
@@ -57,7 +57,7 @@ pub fn find(key: &str) -> Option<Command> {
         "contracts.check" => Command {
             min: 4,
             max: Some(4),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_core::contracts::check(
                     &super::load_registry()?,
@@ -71,16 +71,16 @@ pub fn find(key: &str) -> Option<Command> {
         "governance.report" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::governance::report(&super::load_registry()?),
         },
         "commands.list" => {
-            Command { min: 0, max: Some(0), arity_error: None, handler: |_| management::catalog() }
+            Command { min: 0, max: Some(0), arity_errors: &[], handler: |_| management::catalog() }
         }
         "storage.info" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::storage_info(&super::load_registry()?, super::argument(args, 1)?)
             },
@@ -88,7 +88,7 @@ pub fn find(key: &str) -> Option<Command> {
         "storage.get" => Command {
             min: 2,
             max: Some(2),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::storage_get(
                     &super::load_registry()?,
@@ -100,7 +100,7 @@ pub fn find(key: &str) -> Option<Command> {
         "storage.put" => Command {
             min: 3,
             max: Some(4),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::storage_put(
                     &super::load_registry()?,
@@ -114,7 +114,7 @@ pub fn find(key: &str) -> Option<Command> {
         "storage.remove" => Command {
             min: 2,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::storage_remove(
                     &super::load_registry()?,
@@ -127,7 +127,7 @@ pub fn find(key: &str) -> Option<Command> {
         "logs.append" => Command {
             min: 3,
             max: Some(4),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_logs::append(
                     &super::load_registry()?,
@@ -141,7 +141,7 @@ pub fn find(key: &str) -> Option<Command> {
         "logs.query" => Command {
             min: 1,
             max: Some(4),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::log_query(
                     &super::load_registry()?,
@@ -155,7 +155,7 @@ pub fn find(key: &str) -> Option<Command> {
         "logs.export" => Command {
             min: 1,
             max: Some(4),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::log_export(
                     &super::load_registry()?,
@@ -169,13 +169,13 @@ pub fn find(key: &str) -> Option<Command> {
         "logs.search" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_logs::search(&super::load_registry()?, &args[1]),
         },
         "logs.tail" => Command {
             min: 1,
             max: Some(2),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_logs::tail(
                     &super::load_registry()?,
@@ -187,7 +187,7 @@ pub fn find(key: &str) -> Option<Command> {
         "backup.create" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_backup::create(
                     &super::load_registry()?,
@@ -199,13 +199,13 @@ pub fn find(key: &str) -> Option<Command> {
         "backup.verify" => Command {
             min: 2,
             max: Some(2),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_backup::verify(super::argument(args, 1)?, &args[2]),
         },
         "backup.preview" => Command {
             min: 2,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_backup::preview(
                     &super::load_registry()?,
@@ -218,7 +218,7 @@ pub fn find(key: &str) -> Option<Command> {
         "backup.apply" => Command {
             min: 3,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::apply_backup(
                     &super::load_registry()?,
@@ -232,25 +232,25 @@ pub fn find(key: &str) -> Option<Command> {
         "dashboard.snapshot" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::dashboard_snapshot(&super::load_registry()?),
         },
         "dashboard.runtime" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::dashboard_runtime(),
         },
         "diagnostics.summary" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::diagnostics(&super::load_registry()?),
         },
         "services.plan" => Command {
             min: 0,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::service_plan(&super::load_registry()?, args.get(1).map(String::as_str))
             },
@@ -258,37 +258,37 @@ pub fn find(key: &str) -> Option<Command> {
         "metrics.summary" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::metrics_summary(),
         },
         "metrics.trend" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::metrics_trend(),
         },
         "metrics.enable" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::metrics_enable(),
         },
         "metrics.disable" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::metrics_disable(),
         },
         "metrics.clear" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::metrics_clear(),
         },
         "scheduler.create" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_core::scheduler::create(
                     &super::load_registry()?,
@@ -299,43 +299,43 @@ pub fn find(key: &str) -> Option<Command> {
         "scheduler.list" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::scheduler::list(),
         },
         "scheduler.pause" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::scheduler_pause(super::number(&args[1])?),
         },
         "scheduler.resume" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::scheduler_resume(super::number(&args[1])?),
         },
         "scheduler.remove" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::scheduler_remove(super::number(&args[1])?),
         },
         "scheduler.tick" => Command {
             min: 0,
             max: Some(0),
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::scheduler_tick(),
         },
         "scheduler.run" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::scheduler_run(super::number(&args[1])?),
         },
         "config.snapshot" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_config::snapshot(&super::load_registry()?, super::argument(args, 1)?)
             },
@@ -343,7 +343,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.commit" => Command {
             min: 3,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::config_commit(
                     &super::load_registry()?,
@@ -356,7 +356,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.validate" => Command {
             min: 2,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::config_validate(
                     &super::load_registry()?,
@@ -368,7 +368,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.transaction" => Command {
             min: 2,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_config::transaction(
                     &super::load_registry()?,
@@ -381,7 +381,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.migrate" => Command {
             min: 3,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_config::migrate(
                     &super::load_registry()?,
@@ -394,7 +394,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.history" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_config::history(&super::load_registry()?, super::argument(args, 1)?)
             },
@@ -402,7 +402,7 @@ pub fn find(key: &str) -> Option<Command> {
         "config.rollback" => Command {
             min: 2,
             max: Some(2),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 chiribana_config::rollback(
                     &super::load_registry()?,
@@ -414,30 +414,30 @@ pub fn find(key: &str) -> Option<Command> {
         "tasks.start" => Command {
             min: 3,
             max: Some(3),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::task_start(&super::load_registry()?, &args[1], &args[2], &args[3])
             },
         },
         "tasks.list" => {
-            Command { min: 0, max: None, arity_error: None, handler: |_| management::tasks_list() }
+            Command { min: 0, max: None, arity_errors: &[], handler: |_| management::tasks_list() }
         }
         "tasks.get" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::task_get(super::number(&args[1])?),
         },
         "tasks.cancel" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::tasks::cancel(super::number(&args[1])?),
         },
         "events.queue" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::event_queue(
                     args.get(1).map(|s| super::number(s)).transpose()?.unwrap_or(0),
@@ -449,73 +449,73 @@ pub fn find(key: &str) -> Option<Command> {
         "events.summary" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| chiribana_core::events::summary(),
         },
         "events.subscriptions" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::event_subscriptions(&super::load_registry()?),
         },
         "events.dead" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| management::dead_events(args.get(1).map(String::as_str)),
         },
         "events.ack" | "events.confirm" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::events::acknowledge(super::number(&args[1])?),
         },
         "events.retry" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::events::retry(super::number(&args[1])?),
         },
         "events.retryDead" => Command {
             min: 1,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::events::retry_dead(super::number(&args[1])?),
         },
         "modules.list" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::list_modules(&super::load_registry()?),
         },
         "modules.get" => Command {
             min: 1,
             max: None,
-            arity_error: Some("module id is required"),
+            arity_errors: &["module id is required"],
             handler: |args| management::get_module(&super::load_registry()?, &args[1]),
         },
         "groups.list" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::list_groups(&super::load_registry()?),
         },
         "groups.get" => Command {
             min: 1,
             max: None,
-            arity_error: Some("group id is required"),
+            arity_errors: &["group id is required"],
             handler: |args| management::get_group(&super::load_registry()?, &args[1]),
         },
         "services.list" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |_| management::list_services(&super::load_registry()?),
         },
         "services.get" => Command {
             min: 1,
             max: Some(1),
-            arity_error: Some("expected one module id"),
+            arity_errors: &["expected one module id"],
             handler: |args| {
                 management::get_service(&super::load_registry()?, super::argument(args, 1)?)
             },
@@ -523,7 +523,7 @@ pub fn find(key: &str) -> Option<Command> {
         "providers.health" => Command {
             min: 0,
             max: None,
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| {
                 management::provider_health(
                     &super::load_registry()?,
@@ -534,14 +534,70 @@ pub fn find(key: &str) -> Option<Command> {
         "events.page" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::events::page(&args[1]),
         },
         "tasks.page" => Command {
             min: 1,
             max: Some(1),
-            arity_error: None,
+            arity_errors: &[],
             handler: |args| chiribana_core::tasks::page(&args[1]),
+        },
+        "menu.get" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["group id is required"],
+            handler: |args| {
+                management::menu(
+                    &super::load_registry()?,
+                    &args[1],
+                    args.get(2).map(String::as_str),
+                )
+            },
+        },
+        "apps.list" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["module id is required"],
+            handler: |args| chiribana_apps::list(&super::load_registry()?, &args[1]),
+        },
+        "apps.detail" => Command {
+            min: 2,
+            max: None,
+            arity_errors: &["module id is required", "package is required"],
+            handler: |args| chiribana_apps::detail(&super::load_registry()?, &args[1], &args[2]),
+        },
+        "status.get" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["module id is required"],
+            handler: |args| management::module_status(&super::load_registry()?, &args[1]),
+        },
+        "logs.read" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["module id is required"],
+            handler: |args| chiribana_logs::read(&super::load_registry()?, &args[1], &args[2..]),
+        },
+        "backup.export" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["module id is required"],
+            handler: |args| {
+                chiribana_backup::export(&super::load_registry()?, &args[1], &args[2..])
+            },
+        },
+        "update.check" => Command {
+            min: 1,
+            max: None,
+            arity_errors: &["module id is required"],
+            handler: |args| chiribana_update::check(&super::load_registry()?, &args[1]),
+        },
+        "hooks.list" => Command {
+            min: 0,
+            max: None,
+            arity_errors: &[],
+            handler: |_| management::list_hooks(&super::load_registry()?),
         },
         _ => return None,
     })
